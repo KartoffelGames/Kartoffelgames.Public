@@ -1,4 +1,6 @@
+import { FunctionDeclarationAst } from '../../../abstract_syntax_tree/declaration/function-declaration-ast.ts';
 import { FunctionOverloadDeclarationAst, type FunctionOverloadDeclarationAstData } from '../../../abstract_syntax_tree/declaration/function-overload-declaration-ast.ts';
+import { StructDeclarationAst } from '../../../abstract_syntax_tree/declaration/struct-declaration-ast.ts';
 import { AttributeListAst } from '../../../abstract_syntax_tree/general/attribute-list-ast.ts';
 import { StatementAstControlFlow } from '../../../abstract_syntax_tree/statement/base-statement-ast.ts';
 import { type BasePgslType, BasePgslTypeKind } from '../../../abstract_syntax_tree/type/definition/base-pgsl-type.ts';
@@ -81,6 +83,12 @@ export class FunctionOverloadDeclarationAstValidationProcessor extends PgslValid
                 this.pushIncident(`Name "${lParameter.name}" must not contain the reserved name part "__CATCH__".`);
             }
 
+            // TODO: Remove once scope rework is done.
+            // Validate that the parameter name does not shadow a function or struct.
+            if (lParameter.shadowedDeclaration instanceof FunctionDeclarationAst || lParameter.shadowedDeclaration instanceof StructDeclarationAst) {
+                this.pushIncident(`Name "${lParameter.name}" shadows a function or struct declaration.`);
+            }
+
             // Validate that the parameter type is constructible, a pointer, a texture or a sampler.
             if (!lParameterType.isKind(BasePgslTypeKind.Constructible) && !lParameterType.isKind(BasePgslTypeKind.Pointer) && !lParameterType.isKind(BasePgslTypeKind.Texture) && !lParameterType.isKind(BasePgslTypeKind.Sampler)) {
                 this.pushIncident(`Parameter type must be constructible, a pointer, a texture or a sampler.`, lParameter.type);
@@ -101,8 +109,6 @@ export class FunctionOverloadDeclarationAstValidationProcessor extends PgslValid
 
         // TODO: Validate that a generic restriction only references generics declared before it (new).
         // TODO: Validate that no generic name shadows a module scope type (new).
-        // TODO: Validate that no parameter name is a WGSL predeclared type, enumerant or built-in function name like f32, vec3, read or min, which the parameter would shadow in the transpiled function body (new).
-        // TODO: Validate that no parameter name is the name of a function or struct declaration, which the parameter would shadow in the transpiled function body while PGSL still resolves calls and type names in the body to that declaration (new).
 
         // On functions that return something.
         if (!(pData.returnType.data.type.isKind(BasePgslTypeKind.Void))) {

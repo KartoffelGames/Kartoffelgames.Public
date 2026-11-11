@@ -120,7 +120,8 @@ export abstract class PgslFeatureSetProcessor {
             const lParameters: Array<FunctionOverloadDeclarationAstDataParameter> = Object.entries(pOverload.parameters).map(([pParameterName, pParameterType]) => {
                 return {
                     name: pParameterName,
-                    type: lGetOverloadType(pParameterType)
+                    type: lGetOverloadType(pParameterType),
+                    shadowedDeclaration: null
                 };
             });
 

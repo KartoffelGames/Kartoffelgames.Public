@@ -10,7 +10,11 @@ import type { IValueStoreAst } from '../i-value-store-ast.interface.ts';
 import { BlockStatementAst } from '../statement/execution/block-statement-ast.ts';
 import { PgslGenericType } from '../type/definition/pgsl-generic-type.ts';
 import { PgslStructType } from '../type/definition/pgsl-struct-type.ts';
+import type { AliasDeclarationAst } from "./alias-declaration-ast.ts";
 import { BaseDeclarationAst, type DeclarationAstData } from './base-declaration-ast.ts';
+import type { EnumDeclarationAst } from "./enum-declaration-ast.ts";
+import type { FunctionDeclarationAst } from "./function-declaration-ast.ts";
+import type { StructDeclarationAst } from "./struct-declaration-ast.ts";
 
 export class FunctionOverloadDeclarationAst extends BaseDeclarationAst<FunctionOverloadDeclarationCst, FunctionOverloadDeclarationAstData> {
     private readonly mFunctionName: string;
@@ -90,10 +94,46 @@ export class FunctionOverloadDeclarationAst extends BaseDeclarationAst<FunctionO
                     });
                 })();
 
+                // Find the declaration the parameter name would shadow.
+                const lShadowedDeclaration: BaseDeclarationAst | null = (() => {
+                    // Value can hold another parameter, so we need to check for a declaration ast.
+                    const lValueDeclaration: IValueStoreAst | null = pContext.getValue(lParameter.name);
+                    if (lValueDeclaration instanceof BaseDeclarationAst) {
+                        return lValueDeclaration;
+                    }
+
+                    // Shadowed function declaration.
+                    const lFunctionDeclaration: FunctionDeclarationAst | undefined = pContext.getFunction(lParameter.name);
+                    if (lFunctionDeclaration) {
+                        return lFunctionDeclaration;
+                    }
+
+                    // Shadowed struct declaration.
+                    const lStructDeclaration: StructDeclarationAst | undefined = pContext.getStruct(lParameter.name);
+                    if (lStructDeclaration) {
+                        return lStructDeclaration;
+                    }
+
+                    // Shadowed alias declaration.
+                    const lAliasDeclaration: AliasDeclarationAst | undefined = pContext.getAlias(lParameter.name);
+                    if (lAliasDeclaration) {
+                        return lAliasDeclaration;
+                    }
+
+                    // Shadowed function declaration.
+                    const lEnumDeclaration: EnumDeclarationAst | undefined = pContext.getEnum(lParameter.name);
+                    if (lEnumDeclaration) {
+                        return lEnumDeclaration;
+                    }
+
+                    return null;
+                })();
+
                 // Add found type with set name.
                 lParameterList.push({
                     name: lParameter.name,
-                    type: lParameterTypeDeclaration
+                    type: lParameterTypeDeclaration,
+                    shadowedDeclaration: lShadowedDeclaration
                 });
 
                 // Register parameter in current scope.
@@ -270,6 +310,11 @@ export type FunctionOverloadDeclarationAstDataParameter = {
      * Function parameter name.
      */
     readonly name: string;
+
+    /**
+     * Declaration that the parameter shadows.
+     */
+    readonly shadowedDeclaration: BaseDeclarationAst | null;
 };
 
 /**

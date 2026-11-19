@@ -3,9 +3,10 @@ import { PgslValueAddressSpace } from '../../../enum/pgsl-value-address-space.en
 import { PgslValueFixedState } from '../../../enum/pgsl-value-fixed-state.ts';
 import type { AbstractSyntaxTreeContext } from '../../abstract-syntax-tree-context.ts';
 import { AbstractSyntaxTree } from '../../abstract-syntax-tree.ts';
-import type { FunctionDeclarationAst } from '../../declaration/function-declaration-ast.ts';
+import { FunctionDeclarationAst } from '../../declaration/function-declaration-ast.ts';
 import type { FunctionOverloadDeclarationAst, FunctionOverloadDeclarationAstDataParameter } from '../../declaration/function-overload-declaration-ast.ts';
 import { TypeDeclarationAst } from '../../general/type-declaration-ast.ts';
+import { ISyntaxTreeContextItem } from "../../i-syntax-tree-context-item.interface.ts";
 import type { BasePgslType } from '../../type/definition/base-pgsl-type.ts';
 import { PgslGenericType } from '../../type/definition/pgsl-generic-type.ts';
 import { PgslInvalidType } from '../../type/definition/pgsl-invalid-type.ts';
@@ -45,10 +46,11 @@ export class FunctionCallExpressionAst extends AbstractSyntaxTree<FunctionCallEx
      * @param pCst - Cst data.
      */
     protected override onProcess(pContext: AbstractSyntaxTreeContext, pCst: FunctionCallExpressionCst): FunctionCallExpressionAstData {
-        const lFunctionDeclaration: FunctionDeclarationAst | undefined = pContext.getFunction(pCst.functionName);
-
-        // Register function name as used symbol.
-        pContext.registerSymbolUsage(pCst.functionName);
+        // Get possible function from scope, reset it of its not a function.
+        let lFunctionDeclaration: ISyntaxTreeContextItem | null = pContext.getScopeItem(pCst.functionName) ?? null;
+        if (!(lFunctionDeclaration instanceof FunctionDeclarationAst)) {
+            lFunctionDeclaration = null;
+        }
 
         // Build parameter expressions.
         const lParameterList: Array<IExpressionAst> = pCst.parameterList.map((pParameterCst) => {

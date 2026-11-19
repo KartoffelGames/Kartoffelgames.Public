@@ -1,5 +1,4 @@
 import { Stack } from '@kartoffelgames/core';
-import type { AbstractSyntaxTreeIncident } from '../abstract_syntax_tree/abstract-syntax-tree-context.ts';
 import type { AbstractSyntaxTree, AbstractSyntaxTreeConstructor } from '../abstract_syntax_tree/abstract-syntax-tree.ts';
 import { PgslTypeCache } from '../abstract_syntax_tree/type/pgsl-type-cache.ts';
 import type { PgslValidatorProcessor, PgslValidatorProcessorConstructor, PgslValidatorProcessorValidate } from './pgsl-validator-processor.ts';
@@ -180,3 +179,41 @@ export type PgslValidatorResult = {
     validationSuccess: boolean;
     incidents: Array<AbstractSyntaxTreeIncident>;
 };
+
+/**
+ * Represents an incident that occurred during syntax tree building.
+ * Contains information about issues found during analysis or processing.
+ */
+export class AbstractSyntaxTreeIncident {
+    private readonly mMessage: string;
+    private readonly mSyntaxTree: AbstractSyntaxTree | undefined;
+
+    /**
+     * Gets the message describing the incident.
+     *
+     * @returns The incident message.
+     */
+    public get message(): string {
+        return this.mMessage;
+    }
+
+    /**
+     * Gets the syntax tree node associated with the incident, if any.
+     *
+     * @returns The associated syntax tree node or undefined if none.
+     */
+    public get syntaxTree(): AbstractSyntaxTree | undefined {
+        return this.mSyntaxTree;
+    }
+
+    /**
+     * Creates a new trace incident.
+     *
+     * @param pMessage - The message describing the incident.
+     * @param pSyntaxTree - Optional syntax tree node associated with the incident.
+     */
+    public constructor(pMessage: string, pSyntaxTree?: AbstractSyntaxTree) {
+        this.mMessage = pMessage;
+        this.mSyntaxTree = pSyntaxTree;
+    }
+}

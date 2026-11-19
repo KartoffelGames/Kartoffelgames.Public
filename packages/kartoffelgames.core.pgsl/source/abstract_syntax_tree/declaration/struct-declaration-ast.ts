@@ -17,23 +17,6 @@ export class StructDeclarationAst extends BaseDeclarationAst<StructDeclarationCs
     }
 
     /**
-     * Register struct without registering its content.
-     * 
-     * @param pContext - Processing context.
-     */
-    public override register(pContext: AbstractSyntaxTreeContext): this {
-        // Check if struct is already defined.
-        if (pContext.getStruct(this.name)) {
-            pContext.pushIncident(`Struct "${this.name}" is already defined.`, this);
-        }
-
-        // Register struct to the current context.
-        pContext.registerStruct(this.name, this);
-
-        return this;
-    }
-
-    /**
      * Trace data of current structure.
      * 
      * @param pContext - Processing context.

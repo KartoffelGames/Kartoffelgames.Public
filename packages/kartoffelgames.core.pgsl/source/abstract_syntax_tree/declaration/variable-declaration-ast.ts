@@ -42,16 +42,6 @@ export class VariableDeclarationAst extends BaseDeclarationAst<VariableDeclarati
     }
 
     /**
-     * Register variable without registering its content.
-     * Does nothing as variables are registered only in their scope during processing.
-     * 
-     * @param _pContext - Processing context.
-     */
-    public override register(_pContext: AbstractSyntaxTreeContext): this {
-        return this;
-    }
-
-    /**
      * Validate data of current structure.
      * https://www.w3.org/TR/WGSL/#var-and-value
      * 

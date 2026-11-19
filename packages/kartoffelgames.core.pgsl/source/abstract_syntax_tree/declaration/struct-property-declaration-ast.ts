@@ -10,11 +10,12 @@ import { PgslNumericType } from '../type/definition/pgsl-numeric-type.ts';
 import { PgslVectorType } from '../type/definition/pgsl-vector-type.ts';
 import { BaseDeclarationAst, type DeclarationAstData } from './base-declaration-ast.ts';
 import type { StructDeclarationAst } from './struct-declaration-ast.ts';
+import { AbstractSyntaxTree } from "../abstract-syntax-tree.ts";
 
 /**
  * PGSL syntax tree for a struct property declaration.
  */
-export class StructPropertyDeclarationAst extends BaseDeclarationAst<StructPropertyDeclarationCst, StructPropertyDeclarationAstData> {
+export class StructPropertyDeclarationAst extends AbstractSyntaxTree<StructPropertyDeclarationCst, StructPropertyDeclarationAstData> {
     private readonly mStruct: StructDeclarationAst;
 
     /**
@@ -40,15 +41,6 @@ export class StructPropertyDeclarationAst extends BaseDeclarationAst<StructPrope
     public constructor(pTreeData: StructPropertyDeclarationCst | StructPropertyDeclarationAstData, pStruct: StructDeclarationAst) {
         super(pTreeData);
         this.mStruct = pStruct;
-    }
-
-    /**
-     * Register struct property without registering its content.
-     * 
-     * @param _pContext - Processing context.
-     */
-    public override register(_pContext: AbstractSyntaxTreeContext): this {
-        return this;
     }
 
     /**

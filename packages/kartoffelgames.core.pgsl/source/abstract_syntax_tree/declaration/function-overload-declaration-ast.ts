@@ -3,6 +3,7 @@ import { PgslDeclarationType } from '../../enum/pgsl-declaration-type.enum.ts';
 import { PgslValueAddressSpace } from '../../enum/pgsl-value-address-space.enum.ts';
 import { PgslValueFixedState } from '../../enum/pgsl-value-fixed-state.ts';
 import type { AbstractSyntaxTreeContext } from '../abstract-syntax-tree-context.ts';
+import { AbstractSyntaxTree } from "../abstract-syntax-tree.ts";
 import type { IExpressionAst } from '../expression/i-expression-ast.interface.ts';
 import { AttributeListAst } from '../general/attribute-list-ast.ts';
 import { TypeDeclarationAst } from '../general/type-declaration-ast.ts';
@@ -16,7 +17,7 @@ import type { EnumDeclarationAst } from "./enum-declaration-ast.ts";
 import type { FunctionDeclarationAst } from "./function-declaration-ast.ts";
 import type { StructDeclarationAst } from "./struct-declaration-ast.ts";
 
-export class FunctionOverloadDeclarationAst extends BaseDeclarationAst<FunctionOverloadDeclarationCst, FunctionOverloadDeclarationAstData> {
+export class FunctionOverloadDeclarationAst extends AbstractSyntaxTree<FunctionOverloadDeclarationCst, FunctionOverloadDeclarationAstData> {
     private readonly mFunctionName: string;
 
     /**
@@ -35,15 +36,6 @@ export class FunctionOverloadDeclarationAst extends BaseDeclarationAst<FunctionO
     public constructor(pFunctionName: string, pTreeData: FunctionOverloadDeclarationCst | FunctionOverloadDeclarationAstData) {
         super(pTreeData);
         this.mFunctionName = pFunctionName;
-    }
-
-    /**
-     * Register struct property without registering its content.
-     * 
-     * @param _pContext - Processing context.
-     */
-    public override register(_pContext: AbstractSyntaxTreeContext): this {
-        return this;
     }
 
     /**

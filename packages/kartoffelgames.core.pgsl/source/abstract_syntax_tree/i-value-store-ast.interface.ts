@@ -3,11 +3,12 @@ import type { PgslDeclarationType } from '../enum/pgsl-declaration-type.enum.ts'
 import type { PgslValueAddressSpace } from '../enum/pgsl-value-address-space.enum.ts';
 import type { PgslValueFixedState } from '../enum/pgsl-value-fixed-state.ts';
 import type { BasePgslType } from './type/definition/base-pgsl-type.ts';
+import { ISyntaxTreeContextItem } from "./i-syntax-tree-context-item.interface.ts";
 
 /**
  * Interface representing a value storage in the abstract syntax tree.
  */
-export interface IValueStoreAst {
+export interface IValueStoreAst extends ISyntaxTreeContextItem {
     readonly data: Readonly<ValueStoreAstData>;
 }
 

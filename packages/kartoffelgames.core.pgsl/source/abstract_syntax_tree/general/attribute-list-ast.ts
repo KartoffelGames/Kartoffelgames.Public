@@ -56,19 +56,19 @@ export class AttributeListAst extends AbstractSyntaxTree<AttributeListCst, Attri
         return AttributeListAst.mValidAttributes;
     }
 
-    private readonly mAttachedDeclaration: BaseDeclarationAst;
+    private readonly mAttachedSyntaxTree: AbstractSyntaxTree;
 
     /**
      * Constructor.
      *
      * @param pTreeData - Attribute list cst or already processed attribute list data.
-     * @param pAttachedDeclaration - Declaration the attribute list is attached to. Only needed to validate a cst.
+     * @param pAttachedSyntaxTree - Syntax tree the attribute list is attached to. Only needed to validate a cst.
      */
-    public constructor(pTreeData: AttributeListCst | AttributeListAstData, pAttachedDeclaration: BaseDeclarationAst) {
+    public constructor(pTreeData: AttributeListCst | AttributeListAstData, pAttachedSyntaxTree: AbstractSyntaxTree) {
         super(pTreeData);
 
         // Init empty attribute list.
-        this.mAttachedDeclaration = pAttachedDeclaration;
+        this.mAttachedSyntaxTree = pAttachedSyntaxTree;
 
         // Initialize cached attributes when they are not set.
         if (AttributeListAst.mValidAttributes === null) {
@@ -118,7 +118,7 @@ export class AttributeListAst extends AbstractSyntaxTree<AttributeListCst, Attri
         };
 
         // Must be attached to a declaration.
-        if (!this.mAttachedDeclaration) {
+        if (!this.mAttachedSyntaxTree) {
             pContext.pushIncident(`Attribute list is not attached to a declaration.`, this);
 
             // Return empty attribute list.
@@ -141,7 +141,7 @@ export class AttributeListAst extends AbstractSyntaxTree<AttributeListCst, Attri
 
             // Check if parent type is correct.
             if (lAttributeDefinition.enforcedParentType) {
-                if (!(this.mAttachedDeclaration instanceof lAttributeDefinition.enforcedParentType)) {
+                if (!(this.mAttachedSyntaxTree instanceof lAttributeDefinition.enforcedParentType)) {
                     pContext.pushIncident(`Attribute "${lAttributeCst.name}" is not attached to a valid parent type.`, this);
                 }
             }

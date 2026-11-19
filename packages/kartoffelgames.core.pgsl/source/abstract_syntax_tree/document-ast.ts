@@ -35,35 +35,27 @@ export class DocumentAst extends AbstractSyntaxTree<DocumentCst, DocumentAstData
         // Document is the only ast that create its own context object.
         pContext.setDocument(this);
 
-        // Register the declarations of every feature set first outside any scope.
-        pContext.pushScope('build-in', () => {
-            for (const lFeatureSet of this.mFeatureSets) {
-                for (const lDeclaration of lFeatureSet.declarations) {
-                    lDeclaration.register(pContext);
-                }
-            }
-        }, this);
-
         // Prepare data containers.
         const lDocumentData: DocumentAstData = {
             content: new Array<BaseDeclarationAst>(),
-            symbolUsages: new Set<AbstractSyntaxTreeSymbolUsageName>(),
             metaValues: new Map<string, string>(pCst.metaValues)
         };
 
         // Push global scope for document processing.
         return pContext.pushScope('global', () => {
+            // Register the declarations of every feature set first outside any scope.
+            for (const lFeatureSet of this.mFeatureSets) {
+                for (const lDeclaration of lFeatureSet.declarations) {
+                    lDeclaration.register(pContext);
+                }
+            }
+
             // Process all declarations in order.
             for (const lDeclarationCst of pCst.declarations) {
                 for (const lDeclarationItem of lDeclarationCst.declarations) {
                     // Try to build content node.
                     lDocumentData.content.push(DeclarationAstBuilder.build(lDeclarationItem).process(pContext).register(pContext));
                 }
-            }
-
-            // Collect all used symbol usages from context.
-            for (const lUsage of pContext.usages) {
-                lDocumentData.symbolUsages.add(lUsage);
             }
 
             return lDocumentData satisfies DocumentAstData;
@@ -73,7 +65,6 @@ export class DocumentAst extends AbstractSyntaxTree<DocumentCst, DocumentAstData
 
 export type DocumentAstData = {
     content: Array<BaseDeclarationAst>;
-    symbolUsages: Set<AbstractSyntaxTreeSymbolUsageName>;
     metaValues: Map<string, string>;
 };
 

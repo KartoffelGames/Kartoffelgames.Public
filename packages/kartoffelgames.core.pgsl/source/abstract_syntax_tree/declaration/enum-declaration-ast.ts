@@ -19,18 +19,6 @@ export class EnumDeclarationAst extends BaseDeclarationAst<EnumDeclarationCst, E
     }
 
     /**
-     * Register enum without registering its content.
-     * 
-     * @param pContext - Processing context.
-     */
-    public override register(pContext: AbstractSyntaxTreeContext): this {
-        // Register enum.
-        pContext.registerEnum(this.name, this);
-
-        return this;
-    }
-
-    /**
      * Validate data of current structure.
      * 
      * @param pContext - Build context.

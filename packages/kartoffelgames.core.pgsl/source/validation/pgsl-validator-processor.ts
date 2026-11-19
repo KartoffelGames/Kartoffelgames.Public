@@ -1,8 +1,8 @@
 import { Exception, type Stack } from '@kartoffelgames/core';
 import type { IAnyParameterConstructor } from '../../../kartoffelgames.core/source/interface/i-constructor.ts';
-import { AbstractSyntaxTreeIncident } from '../abstract_syntax_tree/abstract-syntax-tree-context.ts';
 import type { AbstractSyntaxTree } from '../abstract_syntax_tree/abstract-syntax-tree.ts';
 import type { PgslTypeCache } from '../abstract_syntax_tree/type/pgsl-type-cache.ts';
+import { AbstractSyntaxTreeIncident } from "./pgsl-validator.ts";
 
 /**
  * Validates one syntax tree type and reports its incidents to the validator.

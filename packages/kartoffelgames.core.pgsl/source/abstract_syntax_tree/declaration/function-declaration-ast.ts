@@ -18,18 +18,6 @@ export class FunctionDeclarationAst extends BaseDeclarationAst<FunctionDeclarati
     }
 
     /**
-     * Register function without registering its content.
-     * 
-     * @param pContext - Processing context.
-     */
-    public override register(pContext: AbstractSyntaxTreeContext): this {
-        // Register function in current scope.
-        pContext.registerFunction(this.name, this);
-
-        return this;
-    }
-
-    /**
      * Process and build data of current structure.
      * 
      * @param pContext - Build context.

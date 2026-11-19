@@ -8,7 +8,7 @@ import type { GameEnvironment, GameEnvironmentStateChange } from './environment/
 //       Other systems can request that resource, depending on if it requested by anything, it can be skipped.
 //       That enables a render graph and dependency tree.
 
-// TODO: A system should hardcoded state which resources are exposed and a condition for wich setting must be set and have which values.
+// TODO: A system should hardcode states which resources are exposed and a condition for wich setting must be set and have which values.
 //       Find a way to support numbers as well. Maybe a more general solution with states like "equal", "greaterThan"...
 //       { AoTexture: condition: { AoMethod: ['SSAO', 'HBAO', 'SAO'] } }
 

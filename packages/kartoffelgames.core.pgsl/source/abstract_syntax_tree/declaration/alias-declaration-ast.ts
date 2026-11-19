@@ -35,12 +35,6 @@ export class AliasDeclarationAst extends BaseDeclarationAst<AliasDeclarationCst,
      * @param pCst - Cst data.
      */
     protected override onProcess(pContext: AbstractSyntaxTreeContext, pCst: AliasDeclarationCst): AliasDeclarationAstData {
-        // Create attribute list.
-        const lAttributes: AttributeListAst = new AttributeListAst(pCst.attributeList, this).process(pContext);
-
-        // Read type of type declaration.
-        const lTypeDeclaration: TypeDeclarationAst = new TypeDeclarationAst(pCst.typeDefinition).process(pContext);
-
         return {
             name: pCst.name,
             attributes: new AttributeListAst(pCst.attributeList, this).process(pContext),

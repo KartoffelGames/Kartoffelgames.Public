@@ -2,7 +2,8 @@ import { Exception } from '@kartoffelgames/core';
 import type { BaseDeclarationAst } from '../abstract_syntax_tree/declaration/base-declaration-ast.ts';
 import { EnumDeclarationAst } from '../abstract_syntax_tree/declaration/enum-declaration-ast.ts';
 import { FunctionDeclarationAst, type FunctionDeclarationAstValidator } from '../abstract_syntax_tree/declaration/function-declaration-ast.ts';
-import { FunctionOverloadDeclarationAst, type FunctionOverloadDeclarationAstDataParameter } from '../abstract_syntax_tree/declaration/function-overload-declaration-ast.ts';
+import { FunctionOverloadDeclarationAst } from '../abstract_syntax_tree/declaration/function-overload-declaration-ast.ts';
+import { FunctionParameterDeclarationAst } from '../abstract_syntax_tree/declaration/function-parameter-declaration-ast.ts';
 import { StructDeclarationAst } from '../abstract_syntax_tree/declaration/struct-declaration-ast.ts';
 import { StructPropertyDeclarationAst } from '../abstract_syntax_tree/declaration/struct-property-declaration-ast.ts';
 import type { IExpressionAst } from '../abstract_syntax_tree/expression/i-expression-ast.interface.ts';
@@ -14,8 +15,10 @@ import type { BasePgslType } from '../abstract_syntax_tree/type/definition/base-
 import { PgslGenericType } from '../abstract_syntax_tree/type/definition/pgsl-generic-type.ts';
 import { PgslStringType } from '../abstract_syntax_tree/type/definition/pgsl-string-type.ts';
 import type { PgslTypeCache } from '../abstract_syntax_tree/type/pgsl-type-cache.ts';
+import { PgslDeclarationType } from '../enum/pgsl-declaration-type.enum.ts';
 import { PgslValueAddressSpace } from '../enum/pgsl-value-address-space.enum.ts';
 import { PgslValueFixedState } from '../enum/pgsl-value-fixed-state.ts';
+import { PgslAccessModeEnum } from './enum/pgsl-access-mode-enum.ts';
 import type { PgslFeatureSet } from './pgsl-feature-set.ts';
 
 export abstract class PgslFeatureSetProcessor {
@@ -117,12 +120,19 @@ export abstract class PgslFeatureSetProcessor {
             };
 
             // Parameters with a generic type keep the generic name.
-            const lParameters: Array<FunctionOverloadDeclarationAstDataParameter> = Object.entries(pOverload.parameters).map(([pParameterName, pParameterType]) => {
-                return {
+            const lParameters: Array<FunctionParameterDeclarationAst> = Object.entries(pOverload.parameters).map(([pParameterName, pParameterType]) => {
+                const lTypeDeclaration: TypeDeclarationAst = lGetOverloadType(pParameterType);
+
+                return new FunctionParameterDeclarationAst({
                     name: pParameterName,
-                    type: lGetOverloadType(pParameterType),
-                    shadowedDeclaration: null
-                };
+                    typeDeclaration: lTypeDeclaration,
+                    type: lTypeDeclaration.data.type,
+                    fixedState: PgslValueFixedState.ScopeFixed,
+                    declarationType: PgslDeclarationType.Const,
+                    addressSpace: PgslValueAddressSpace.Function,
+                    accessMode: PgslAccessModeEnum.VALUES.Read,
+                    constantValue: null,
+                }, []);
             });
 
             // Convert the generic type declaration back into the actual type.

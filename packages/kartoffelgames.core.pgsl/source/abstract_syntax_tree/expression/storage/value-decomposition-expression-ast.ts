@@ -3,8 +3,8 @@ import { PgslValueAddressSpace } from '../../../enum/pgsl-value-address-space.en
 import { PgslValueFixedState } from '../../../enum/pgsl-value-fixed-state.ts';
 import type { AbstractSyntaxTreeContext } from '../../abstract-syntax-tree-context.ts';
 import { AbstractSyntaxTree } from '../../abstract-syntax-tree.ts';
-import { EnumDeclarationAst } from "../../declaration/enum-declaration-ast.ts";
-import { StructDeclarationAst } from "../../declaration/struct-declaration-ast.ts";
+import type { EnumDeclarationAst } from "../../declaration/enum-declaration-ast.ts";
+import type { StructDeclarationAst } from "../../declaration/struct-declaration-ast.ts";
 import type { StructPropertyDeclarationAst } from '../../declaration/struct-property-declaration-ast.ts';
 import { type BasePgslType } from '../../type/definition/base-pgsl-type.ts';
 import { PgslEnumType } from '../../type/definition/pgsl-enum-type.ts';
@@ -27,31 +27,21 @@ export class ValueDecompositionExpressionAst extends AbstractSyntaxTree<ValueDec
     protected override onProcess(pContext: AbstractSyntaxTreeContext, pCst: ValueDecompositionExpressionCst): ValueDecompositionExpressionAstData {
         // Build value expression.
         const lPropertyRootExpression: IExpressionAst = ExpressionAstBuilder.build(pCst.value).process(pContext);
+        const lExpressionType: BasePgslType = lPropertyRootExpression.data.resolveType;
 
         const lPropertyName: string = pCst.property;
-
-        // Read attachment from resolve type.
-        const lExpressionType: BasePgslType = lPropertyRootExpression.data.resolveType;
 
         // Resolve property type.
         const lPropertyInformation = ((): ValueDecompositionExpressionAstPropertyData | null => {
             switch (true) {
                 case lExpressionType instanceof PgslStructType: {
-                    // Read struct and its declaration.
-                    const [lStructDeclaration, lStructProperty] = (() => {
-                        // Try to get the struct.
-                        const lStruct: StructDeclarationAst | undefined = pContext.getStruct(lExpressionType.structName);
-                        if (!lStruct) {
-                            return [null, null];
-                        }
+                    // Get struct declaration.
+                    const lStructDeclaration: StructDeclarationAst = lExpressionType.declaration;
 
-                        // Find property by name in its struct.
-                        const lStructProperty: StructPropertyDeclarationAst | undefined = lStruct.data.properties.find((pProperty) => {
-                            return pProperty.data.name === lPropertyName;
-                        });
-
-                        return [lStruct, lStructProperty];
-                    })();
+                    // Find property by name in its struct.
+                    const lStructProperty: StructPropertyDeclarationAst | undefined = lStructDeclaration.data.properties.find((pProperty) => {
+                        return pProperty.data.name === lPropertyName;
+                    });
 
                     return {
                         type: lStructProperty?.data.typeDeclaration.data.type ?? pContext.types.create(PgslInvalidType),
@@ -66,23 +56,11 @@ export class ValueDecompositionExpressionAst extends AbstractSyntaxTree<ValueDec
                 }
 
                 case lExpressionType instanceof PgslEnumType: {
-                    // Read enum and its declaration.
-                    const [lEnumDeclaration, lEnumValue] = (() => {
-                        // Try to get the enum.
-                        const lEnum: EnumDeclarationAst | undefined = pContext.getEnum(lExpressionType.enumName);
-                        if (!lEnum) {
-                            return [null, null];
-                        }
+                    // Get enum declaration.
+                    const lEnumDeclaration: EnumDeclarationAst = lExpressionType.declaration;
 
-                        // Read enum value by property name.
-                        const lEnumValue: IExpressionAst | undefined = lEnum.data.values.get(lPropertyName);
-                        return [lEnum, lEnumValue];
-                    })();
-
-                    // Absolutly nothing was right.
-                    if (!lEnumDeclaration) {
-                        return null;
-                    }
+                    // Read enum value by property name.
+                    const lEnumValue: IExpressionAst | undefined = lEnumDeclaration.data.values.get(lPropertyName);
 
                     return {
                         type: lEnumValue?.data.resolveType ?? pContext.types.create(PgslInvalidType),

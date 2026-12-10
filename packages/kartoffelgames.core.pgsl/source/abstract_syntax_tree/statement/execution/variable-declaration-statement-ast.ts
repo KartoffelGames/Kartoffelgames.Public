@@ -18,6 +18,29 @@ import { BaseStatementAst, StatementAstControlFlow, type StatementAstData } from
  */
 export class VariableDeclarationStatementAst extends BaseStatementAst<VariableDeclarationStatementCst, VariableDeclarationStatementAstData> implements IValueStoreAst {
     /**
+     * Variable name.
+     */
+    public get name(): string {
+        return this.data.name;
+    }
+
+    /**
+     * Process the variable declaration and register it in the current scope afterwards.
+     *
+     * @param pContext - Processing context.
+     *
+     * @returns This syntax tree node.
+     */
+    public override process(pContext: AbstractSyntaxTreeContext): this {
+        super.process(pContext);
+
+        // Register variable after its data is processed, so its own initialization can not use it.
+        pContext.registerScopeItem(this);
+
+        return this;
+    }
+
+    /**
      * Validate data of current structure.
      * 
      * @param pContext - Validation context.
@@ -104,11 +127,6 @@ export class VariableDeclarationStatementAst extends BaseStatementAst<VariableDe
         // Validate const value need to have a initialization.
         if (pCst.declarationType === PgslDeclarationType.Const && !pCst.expression) {
             pContext.pushIncident(`Constants need a initializer value.`, this);
-        }
-
-        // Push variable to current scope.
-        if (!pContext.registerValue(pCst.name, this)) {
-            pContext.pushIncident(`Variable with name "${pCst.name}" already defined.`, this);
         }
 
         return {

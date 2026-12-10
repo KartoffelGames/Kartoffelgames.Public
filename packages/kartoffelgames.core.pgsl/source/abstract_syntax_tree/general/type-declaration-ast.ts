@@ -6,10 +6,12 @@ import type { Cst, TypeDeclarationCst } from '../../concrete_syntax_tree/general
 import { PgslValueFixedState } from '../../enum/pgsl-value-fixed-state.ts';
 import type { AbstractSyntaxTreeContext } from '../abstract-syntax-tree-context.ts';
 import { AbstractSyntaxTree } from '../abstract-syntax-tree.ts';
-import type { AliasDeclarationAst } from '../declaration/alias-declaration-ast.ts';
-import type { StructDeclarationAst } from '../declaration/struct-declaration-ast.ts';
+import { AliasDeclarationAst } from '../declaration/alias-declaration-ast.ts';
+import { EnumDeclarationAst } from '../declaration/enum-declaration-ast.ts';
+import { StructDeclarationAst } from '../declaration/struct-declaration-ast.ts';
 import { ExpressionAstBuilder } from '../expression/expression-ast-builder.ts';
 import type { IExpressionAst } from '../expression/i-expression-ast.interface.ts';
+import type { ISyntaxTreeContextItem } from '../i-syntax-tree-context-item.interface.ts';
 import { type BasePgslType, BasePgslTypeKind } from '../type/definition/base-pgsl-type.ts';
 import { PgslArrayType } from '../type/definition/pgsl-array-type.ts';
 import { PgslBooleanType } from '../type/definition/pgsl-boolean-type.ts';
@@ -63,8 +65,8 @@ export class TypeDeclarationAst extends AbstractSyntaxTree<TypeDeclarationCst, T
      */
     private resolveAlias(pContext: AbstractSyntaxTreeContext, pRawName: string, pRawTemplate: Array<Cst<string>>): BasePgslType | null {
         // Resolve alias
-        const lAlias: AliasDeclarationAst | undefined = pContext.getAlias(pRawName);
-        if (!lAlias) {
+        const lAlias: ISyntaxTreeContextItem | null = pContext.getScopeItem(pRawName);
+        if (!(lAlias instanceof AliasDeclarationAst)) {
             return null;
         }
 
@@ -235,8 +237,8 @@ export class TypeDeclarationAst extends AbstractSyntaxTree<TypeDeclarationCst, T
      */
     private resolveEnum(pContext: AbstractSyntaxTreeContext, pRawName: string, pRawTemplate: TypeDeclarationAstTemplateList): BasePgslType | null {
         // Resolve enum.
-        const lEnum = pContext.getEnum(pRawName);
-        if (!lEnum) {
+        const lEnum: ISyntaxTreeContextItem | null = pContext.getScopeItem(pRawName);
+        if (!(lEnum instanceof EnumDeclarationAst)) {
             return null;
         }
 
@@ -396,8 +398,8 @@ export class TypeDeclarationAst extends AbstractSyntaxTree<TypeDeclarationCst, T
      */
     private resolveStruct(pContext: AbstractSyntaxTreeContext, pRawName: string, pRawTemplate: TypeDeclarationAstTemplateList): BasePgslType | null {
         // Resolve struct
-        const lStruct: StructDeclarationAst | undefined = pContext.getStruct(pRawName);
-        if (!lStruct) {
+        const lStruct: ISyntaxTreeContextItem | null = pContext.getScopeItem(pRawName);
+        if (!(lStruct instanceof StructDeclarationAst)) {
             return null;
         }
 

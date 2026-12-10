@@ -1,6 +1,4 @@
-import { FunctionDeclarationAst } from '../../../abstract_syntax_tree/declaration/function-declaration-ast.ts';
 import { FunctionOverloadDeclarationAst, type FunctionOverloadDeclarationAstData } from '../../../abstract_syntax_tree/declaration/function-overload-declaration-ast.ts';
-import { StructDeclarationAst } from '../../../abstract_syntax_tree/declaration/struct-declaration-ast.ts';
 import { AttributeListAst } from '../../../abstract_syntax_tree/general/attribute-list-ast.ts';
 import { StatementAstControlFlow } from '../../../abstract_syntax_tree/statement/base-statement-ast.ts';
 import { type BasePgslType, BasePgslTypeKind } from '../../../abstract_syntax_tree/type/definition/base-pgsl-type.ts';
@@ -52,12 +50,12 @@ export class FunctionOverloadDeclarationAstValidationProcessor extends PgslValid
         // Parameter names that are already defined by a previous parameter.
         const lParameterNames: Set<string> = new Set<string>();
 
-        // Validate the child type declaration of every parameter.
+        // Validate every child parameter.
         for (const lParameter of pData.parameter) {
-            this.validateAst(lParameter.type);
+            this.validateAst(lParameter);
 
             // Validate that every generic parameter has its generic defined as function generic.
-            const lParameterType: BasePgslType = lParameter.type.data.type;
+            const lParameterType: BasePgslType = lParameter.data.type;
             if (lParameterType instanceof PgslGenericType && !pData.generic.restrictions.has(lParameterType)) {
                 this.pushIncident(`Generic parameter name "${lParameterType.name}" is not defined for this function header.`);
             }
@@ -67,32 +65,6 @@ export class FunctionOverloadDeclarationAstValidationProcessor extends PgslValid
                 this.pushIncident(`Parameter "${lParameter.name}" is already defined.`);
             }
             lParameterNames.add(lParameter.name);
-
-            // Validate that the parameter name does not start with two underscores.
-            if (lParameter.name.startsWith('__')) {
-                this.pushIncident(`Name "${lParameter.name}" must not start with two underscores.`);
-            }
-
-            // Validate that the parameter name does not contain the reserved name part __GENERIC__.
-            if (lParameter.name.includes('__GENERIC__')) {
-                this.pushIncident(`Name "${lParameter.name}" must not contain the reserved name part "__GENERIC__".`);
-            }
-
-            // Validate that the parameter name does not contain the reserved name part __CATCH__.
-            if (lParameter.name.includes('__CATCH__')) {
-                this.pushIncident(`Name "${lParameter.name}" must not contain the reserved name part "__CATCH__".`);
-            }
-
-            // TODO: Remove once scope rework is done.
-            // Validate that the parameter name does not shadow a function or struct.
-            if (lParameter.shadowedDeclaration instanceof FunctionDeclarationAst || lParameter.shadowedDeclaration instanceof StructDeclarationAst) {
-                this.pushIncident(`Name "${lParameter.name}" shadows a function or struct declaration.`);
-            }
-
-            // Validate that the parameter type is constructible, a pointer, a texture or a sampler.
-            if (!lParameterType.isKind(BasePgslTypeKind.Constructible) && !lParameterType.isKind(BasePgslTypeKind.Pointer) && !lParameterType.isKind(BasePgslTypeKind.Texture) && !lParameterType.isKind(BasePgslTypeKind.Sampler)) {
-                this.pushIncident(`Parameter type must be constructible, a pointer, a texture or a sampler.`, lParameter.type);
-            }
         }
 
         // TODO: Validate that a parameter is not shadowed by a direct inner variable declaration.

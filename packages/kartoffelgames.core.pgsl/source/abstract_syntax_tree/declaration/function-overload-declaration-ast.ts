@@ -1,21 +1,15 @@
 import type { FunctionOverloadDeclarationCst } from '../../concrete_syntax_tree/declaration.type.ts';
-import { PgslDeclarationType } from '../../enum/pgsl-declaration-type.enum.ts';
-import { PgslValueAddressSpace } from '../../enum/pgsl-value-address-space.enum.ts';
 import { PgslValueFixedState } from '../../enum/pgsl-value-fixed-state.ts';
 import type { AbstractSyntaxTreeContext } from '../abstract-syntax-tree-context.ts';
 import { AbstractSyntaxTree } from "../abstract-syntax-tree.ts";
 import type { IExpressionAst } from '../expression/i-expression-ast.interface.ts';
 import { AttributeListAst } from '../general/attribute-list-ast.ts';
 import { TypeDeclarationAst } from '../general/type-declaration-ast.ts';
-import type { IValueStoreAst } from '../i-value-store-ast.interface.ts';
 import { BlockStatementAst } from '../statement/execution/block-statement-ast.ts';
 import { PgslGenericType } from '../type/definition/pgsl-generic-type.ts';
 import { PgslStructType } from '../type/definition/pgsl-struct-type.ts';
-import type { AliasDeclarationAst } from "./alias-declaration-ast.ts";
-import { BaseDeclarationAst, type DeclarationAstData } from './base-declaration-ast.ts';
-import type { EnumDeclarationAst } from "./enum-declaration-ast.ts";
-import type { FunctionDeclarationAst } from "./function-declaration-ast.ts";
-import type { StructDeclarationAst } from "./struct-declaration-ast.ts";
+import type { DeclarationAstData } from './base-declaration-ast.ts';
+import { FunctionParameterDeclarationAst } from './function-parameter-declaration-ast.ts';
 
 export class FunctionOverloadDeclarationAst extends AbstractSyntaxTree<FunctionOverloadDeclarationCst, FunctionOverloadDeclarationAstData> {
     private readonly mFunctionName: string;
@@ -63,83 +57,20 @@ export class FunctionOverloadDeclarationAst extends AbstractSyntaxTree<FunctionO
             return [lGenericType, lRestrictionTypeDeclarations];
         }));
 
+        // Every generic type of this declaration.
+        const lGenericTypes: Array<PgslGenericType> = [...lGenericRestrictions.keys()];
+
         return pContext.pushScope('function', () => {
             // Create parameter list.
-            const lParameterList: Array<FunctionOverloadDeclarationAstDataParameter> = new Array<FunctionOverloadDeclarationAstDataParameter>();
-            for (const lParameter of pCst.parameters) {
-                // Create or read the parameter type declaration.
-                const lParameterTypeDeclaration: TypeDeclarationAst = (() => {
-                    // Check if parameter is generic.
-                    if (typeof lParameter.typeDeclaration !== 'string') {
-                        return new TypeDeclarationAst(lParameter.typeDeclaration).process(pContext);
-                    }
-
-                    const lGenericName: string = lParameter.typeDeclaration;
-
-                    // Find the used generic type by name.
-                    const lGenericType: PgslGenericType | undefined = lGenericRestrictions.keys().find((pGeneric) => {
-                        return pGeneric.name === lGenericName;
-                    });
-
-                    return new TypeDeclarationAst({
-                        type: lGenericType ?? new PgslGenericType(lGenericName, [])
-                    });
-                })();
-
-                // Find the declaration the parameter name would shadow.
-                const lShadowedDeclaration: BaseDeclarationAst | null = (() => {
-                    // Value can hold another parameter, so we need to check for a declaration ast.
-                    const lValueDeclaration: IValueStoreAst | null = pContext.getValue(lParameter.name);
-                    if (lValueDeclaration instanceof BaseDeclarationAst) {
-                        return lValueDeclaration;
-                    }
-
-                    // Shadowed function declaration.
-                    const lFunctionDeclaration: FunctionDeclarationAst | undefined = pContext.getFunction(lParameter.name);
-                    if (lFunctionDeclaration) {
-                        return lFunctionDeclaration;
-                    }
-
-                    // Shadowed struct declaration.
-                    const lStructDeclaration: StructDeclarationAst | undefined = pContext.getStruct(lParameter.name);
-                    if (lStructDeclaration) {
-                        return lStructDeclaration;
-                    }
-
-                    // Shadowed alias declaration.
-                    const lAliasDeclaration: AliasDeclarationAst | undefined = pContext.getAlias(lParameter.name);
-                    if (lAliasDeclaration) {
-                        return lAliasDeclaration;
-                    }
-
-                    // Shadowed function declaration.
-                    const lEnumDeclaration: EnumDeclarationAst | undefined = pContext.getEnum(lParameter.name);
-                    if (lEnumDeclaration) {
-                        return lEnumDeclaration;
-                    }
-
-                    return null;
-                })();
-
-                // Add found type with set name.
-                lParameterList.push({
-                    name: lParameter.name,
-                    type: lParameterTypeDeclaration,
-                    shadowedDeclaration: lShadowedDeclaration
-                });
+            const lParameterList: Array<FunctionParameterDeclarationAst> = new Array<FunctionParameterDeclarationAst>();
+            for (const lParameterCst of pCst.parameters) {
+                const lParameter: FunctionParameterDeclarationAst = new FunctionParameterDeclarationAst(lParameterCst, lGenericTypes).process(pContext);
 
                 // Register parameter in current scope.
-                pContext.registerValue(lParameter.name, {
-                    data: {
-                        fixedState: PgslValueFixedState.ScopeFixed,
-                        declarationType: PgslDeclarationType.Const,
-                        addressSpace: PgslValueAddressSpace.Function,
-                        type: lParameterTypeDeclaration.data.type,
-                        name: lParameter.name,
-                        constantValue: null,
-                        accessMode: 'read'
-                    }
-                } satisfies IValueStoreAst);
+                pContext.registerScopeItem(lParameter);
+
+                // And add to parameter list.
+                lParameterList.push(lParameter);
             }
 
             // Create block for each header.
@@ -155,7 +86,7 @@ export class FunctionOverloadDeclarationAst extends AbstractSyntaxTree<FunctionO
                 returnType: lReturnTypeDeclaration,
                 block: lBlock,
                 generic: {
-                    types: [...lGenericRestrictions.keys()],
+                    types: lGenericTypes,
                     restrictions: lGenericRestrictions
                 }
             };
@@ -190,7 +121,7 @@ export class FunctionOverloadDeclarationAst extends AbstractSyntaxTree<FunctionO
         };
 
         // Read struct type of parameters and return values.
-        const lParameterStructType: PgslStructType | null = lStructTypeOf(pDeclaration.parameter[0]?.type);
+        const lParameterStructType: PgslStructType | null = lStructTypeOf(pDeclaration.parameter[0]?.data.typeDeclaration);
         const lReturnStructType: PgslStructType | null = lStructTypeOf(pDeclaration.returnType);
 
         switch (true) {
@@ -271,7 +202,7 @@ export type FunctionOverloadDeclarationAstData = {
     /**
      * Function parameter list.
      */
-    parameter: Array<FunctionOverloadDeclarationAstDataParameter>;
+    parameter: Array<FunctionParameterDeclarationAst>;
 
     /**
      * Function result type.
@@ -288,26 +219,6 @@ export type FunctionOverloadDeclarationAstData = {
      */
     entryPoint?: FunctionOverloadDeclarationAstDataEntryPoint;
 } & DeclarationAstData;
-
-/**
- * Function declaration parameter containing type and name.
- */
-export type FunctionOverloadDeclarationAstDataParameter = {
-    /**
-     * Function parameter type.
-     */
-    readonly type: TypeDeclarationAst;
-
-    /**
-     * Function parameter name.
-     */
-    readonly name: string;
-
-    /**
-     * Declaration that the parameter shadows.
-     */
-    readonly shadowedDeclaration: BaseDeclarationAst | null;
-};
 
 /**
  * Workgroup size specification for compute shaders.

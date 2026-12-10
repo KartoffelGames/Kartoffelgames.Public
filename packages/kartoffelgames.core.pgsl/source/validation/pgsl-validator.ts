@@ -6,6 +6,7 @@ import { AliasDeclarationAstValidationProcessor } from './processor/declaration/
 import { EnumDeclarationAstValidationProcessor } from './processor/declaration/enum-declaration-ast-validation-processor.ts';
 import { FunctionDeclarationAstValidationProcessor } from './processor/declaration/function-declaration-ast-validation-processor.ts';
 import { FunctionOverloadDeclarationAstValidationProcessor } from './processor/declaration/function-overload-declaration-ast-validation-processor.ts';
+import { FunctionParameterDeclarationAstValidationProcessor } from './processor/declaration/function-parameter-declaration-ast-validation-processor.ts';
 import { StructDeclarationAstValidationProcessor } from './processor/declaration/struct-declaration-ast-validation-processor.ts';
 import { StructPropertyDeclarationAstValidationProcessor } from './processor/declaration/struct-property-declaration-ast-validation-processor.ts';
 import { VariableDeclarationAstValidationProcessor } from './processor/declaration/variable-declaration-ast-validation-processor.ts';
@@ -62,6 +63,7 @@ export class PgslValidator {
         this.addProcessor(EnumDeclarationAstValidationProcessor);
         this.addProcessor(FunctionDeclarationAstValidationProcessor);
         this.addProcessor(FunctionOverloadDeclarationAstValidationProcessor);
+        this.addProcessor(FunctionParameterDeclarationAstValidationProcessor);
         this.addProcessor(StructDeclarationAstValidationProcessor);
         this.addProcessor(StructPropertyDeclarationAstValidationProcessor);
         this.addProcessor(VariableDeclarationAstValidationProcessor);

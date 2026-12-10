@@ -1,5 +1,6 @@
 import { Transpiler } from '../transpiler.ts';
 import { FunctionDeclarationAstTranspilerProcessor } from './declaration/function-declaration-ast-transpiler-processor.ts';
+import { FunctionParameterDeclarationAstTranspilerProcessor } from './declaration/function-parameter-declaration-ast-transpiler-processor.ts';
 import { StructDeclarationAstTranspilerProcessor } from './declaration/struct-declaration-ast-transpiler-processor.ts';
 import { StructPropertyDeclarationAstTranspilerProcessor } from './declaration/struct-property-declaration-ast-transpiler-processor.ts';
 import { VariableDeclarationAstTranspilerProcessor } from './declaration/variable-declaration-ast-transpiler-processor.ts';
@@ -100,6 +101,7 @@ export class WgslTranspiler extends Transpiler {
         // Declarations. Alias has no transpilation processor, it is only used during trace.
         this.addProcessor(VariableDeclarationAstTranspilerProcessor);
         this.addProcessor(FunctionDeclarationAstTranspilerProcessor);
+        this.addProcessor(FunctionParameterDeclarationAstTranspilerProcessor);
         this.addProcessor(StructDeclarationAstTranspilerProcessor);
         this.addProcessor(StructPropertyDeclarationAstTranspilerProcessor);
 

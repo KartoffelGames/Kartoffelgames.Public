@@ -4,7 +4,8 @@ import { PgslValueFixedState } from '../../../enum/pgsl-value-fixed-state.ts';
 import type { AbstractSyntaxTreeContext } from '../../abstract-syntax-tree-context.ts';
 import { AbstractSyntaxTree } from '../../abstract-syntax-tree.ts';
 import { FunctionDeclarationAst } from '../../declaration/function-declaration-ast.ts';
-import type { FunctionOverloadDeclarationAst, FunctionOverloadDeclarationAstDataParameter } from '../../declaration/function-overload-declaration-ast.ts';
+import type { FunctionOverloadDeclarationAst } from '../../declaration/function-overload-declaration-ast.ts';
+import type { FunctionParameterDeclarationAst } from '../../declaration/function-parameter-declaration-ast.ts';
 import { TypeDeclarationAst } from '../../general/type-declaration-ast.ts';
 import { ISyntaxTreeContextItem } from "../../i-syntax-tree-context-item.interface.ts";
 import type { BasePgslType } from '../../type/definition/base-pgsl-type.ts';
@@ -150,17 +151,17 @@ export class FunctionCallExpressionAst extends AbstractSyntaxTree<FunctionCallEx
         // Resolve all overloads parameter types to its resolved type.
         const lResolvedParameterTypes: Array<BasePgslType> = lMatchedFunctionOverload.overload.data.parameter.map((pParameter) => {
             // Resolve generic parameter if its a resolved generic.
-            if (lMatchedFunctionOverload.genericTypes.has(pParameter.type.data.type as PgslGenericType)) {
-                return lMatchedFunctionOverload.genericTypes.get(pParameter.type.data.type as PgslGenericType)!;
+            if (lMatchedFunctionOverload.genericTypes.has(pParameter.data.type as PgslGenericType)) {
+                return lMatchedFunctionOverload.genericTypes.get(pParameter.data.type as PgslGenericType)!;
             }
 
-            return pParameter.type.data.type;
+            return pParameter.data.type;
         });
 
         // TODO: should be removed some time.
         // For any used pointer type, try to assign its expression address space is correct. 
         for (let lParameterIndex = 0; lParameterIndex < lMatchedFunctionOverload.overload.data.parameter.length; lParameterIndex++) {
-            const lParameterType: BasePgslType = lMatchedFunctionOverload.overload.data.parameter[lParameterIndex].type.data.type;;
+            const lParameterType: BasePgslType = lMatchedFunctionOverload.overload.data.parameter[lParameterIndex].data.type;;
 
             // Assign address space to pointer types.
             if (lParameterType instanceof PgslPointerType) {
@@ -250,8 +251,8 @@ export class FunctionCallExpressionAst extends AbstractSyntaxTree<FunctionCallEx
                 const lParameterExpressionType: BasePgslType = lParameterExpression.data.resolveType;
 
                 // The parameter count of the overload and used parameters is matched so the FunctionOverload.parameter should be never null.
-                const lParameterDeclaration: FunctionOverloadDeclarationAstDataParameter = lFunctionOverload.data.parameter[lParameterIndex];
-                const lParameterDeclarationType: BasePgslType = lParameterDeclaration.type.data.type;
+                const lParameterDeclaration: FunctionParameterDeclarationAst = lFunctionOverload.data.parameter[lParameterIndex];
+                const lParameterDeclarationType: BasePgslType = lParameterDeclaration.data.type;
 
                 // Non-generic parameter: check implicit cast compatibility directly.
                 if (!(lParameterDeclarationType instanceof PgslGenericType)) {

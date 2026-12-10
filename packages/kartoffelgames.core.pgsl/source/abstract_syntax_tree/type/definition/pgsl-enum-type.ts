@@ -27,7 +27,17 @@ export class PgslEnumType extends BasePgslType {
         return PgslEnumType.typeName.enum + '[' + pEnumDeclaration.name + ']';
     }
 
+    private readonly mEnumDeclaration: EnumDeclarationAst;
     private readonly mEnumName: string;
+
+    /**
+     * Gets the declaration of the enum type.
+     *
+     * @returns The enum declaration.
+     */
+    public get declaration(): EnumDeclarationAst {
+        return this.mEnumDeclaration;
+    }
 
     /**
      * Gets the name of the enum type.
@@ -55,6 +65,7 @@ export class PgslEnumType extends BasePgslType {
             typeName: PgslEnumType.identifierOf(pEnumDeclaration)
         });
 
+        this.mEnumDeclaration = pEnumDeclaration;
         this.mEnumName = pEnumDeclaration.name;
     }
 

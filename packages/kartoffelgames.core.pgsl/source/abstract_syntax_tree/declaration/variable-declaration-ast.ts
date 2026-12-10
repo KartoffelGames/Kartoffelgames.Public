@@ -92,16 +92,6 @@ export class VariableDeclarationAst extends BaseDeclarationAst<VariableDeclarati
         const lAddressSpace: PgslValueAddressSpace = this.getAddressSpace(pContext, pCst, lDeclarationType, lType);
         const lBindingInformation: { bindGroupName: string; bindLocationName: string; } | null = this.getBindingInformation(pContext, lAttributes);
 
-        // Check if variable with same name already exists in scope.
-        if (pContext.getValue(pCst.name)) {
-            pContext.pushIncident(`Variable with name "${pCst.name}" already defined.`, this);
-        }
-
-        // Register variable in current scope.
-        if (!pContext.registerValue(pCst.name, this)) {
-            pContext.pushIncident(`Variable with name "${pCst.name}" already defined.`, this);
-        }
-
         // Return built data.
         return {
             accessMode: lAccessMode,

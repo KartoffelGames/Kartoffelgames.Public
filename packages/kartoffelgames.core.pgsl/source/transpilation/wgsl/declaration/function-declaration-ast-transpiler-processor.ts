@@ -40,11 +40,7 @@ export class FunctionDeclarationAstTranspilerProcessor extends TranspilerProcess
 
         // Transpile function parameter list.
         const lParameterList: string = lSoleHeader.data.parameter.map((pParameter) => {
-            if (typeof pParameter.type === 'string') {
-                throw new Exception(`Unable to transpile function "${pInstance.data.name}" with generic parameter type.`, this);
-            }
-
-            return `${WgslTranspiler.escapeName(pParameter.name)}:${this.transpileAst(pParameter.type)}`;
+            return this.transpileAst(pParameter);
         }).join(',');
 
         // Transpile attributes.

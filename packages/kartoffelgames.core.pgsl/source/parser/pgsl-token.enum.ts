@@ -69,18 +69,17 @@ export const PgslToken = {
 
     // Declaration keywords
     KeywordDeclarationLet: 'KeywordDeclarationLet',
-    KeywordDeclarationVar: 'KeywordDeclarationVar',
     KeywordDeclarationStorage: 'KeywordDeclarationStorage',
     KeywordDeclarationUniform: 'KeywordDeclarationUniform',
     KeywordDeclarationWorkgroup: 'KeywordDeclarationWorkgroup',
     KeywordDeclarationPrivate: 'KeywordDeclarationPrivate',
     KeywordDeclarationParam: 'KeywordDeclarationParam',
+    KeywordDeclarationConst: 'KeywordDeclarationConst',
 
     // Keywords
     KeywordAlias: 'KeywordAlias',
     KeywordBreak: 'KeywordBreak',
     KeywordCase: 'KeywordCase',
-    KeywordDeclarationConst: 'KeywordConst',
     KeywordConstAssert: 'KeywordConst_assert',
     KeywordContinue: 'KeywordContinue',
     KeywordContinuing: 'KeywordContinuing',

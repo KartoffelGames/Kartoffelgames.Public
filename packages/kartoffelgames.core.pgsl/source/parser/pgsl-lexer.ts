@@ -30,7 +30,6 @@ export class PgslLexer extends Lexer<PgslToken> {
         lKeywords.set(PgslToken.KeywordAlias, 'alias');
         lKeywords.set(PgslToken.KeywordBreak, 'break');
         lKeywords.set(PgslToken.KeywordCase, 'case');
-        lKeywords.set(PgslToken.KeywordDeclarationConst, 'const');
         lKeywords.set(PgslToken.KeywordConstAssert, 'const_assert');
         lKeywords.set(PgslToken.KeywordContinue, 'continue');
         lKeywords.set(PgslToken.KeywordContinuing, 'continuing');
@@ -54,7 +53,7 @@ export class PgslLexer extends Lexer<PgslToken> {
 
         // Declarations
         lKeywords.set(PgslToken.KeywordDeclarationLet, 'let');
-        lKeywords.set(PgslToken.KeywordDeclarationVar, 'var');
+        lKeywords.set(PgslToken.KeywordDeclarationConst, 'const');
         lKeywords.set(PgslToken.KeywordDeclarationStorage, 'storage');
         lKeywords.set(PgslToken.KeywordDeclarationUniform, 'uniform');
         lKeywords.set(PgslToken.KeywordDeclarationWorkgroup, 'workgroup');

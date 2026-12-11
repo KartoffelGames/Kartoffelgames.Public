@@ -430,8 +430,7 @@ export class PgslParser extends CodeParser<PgslToken, DocumentCst> {
                     PgslToken.KeywordDeclarationPrivate,
                     PgslToken.KeywordDeclarationConst,
                     PgslToken.KeywordDeclarationParam,
-                    PgslToken.KeywordDeclarationLet,
-                    PgslToken.KeywordDeclarationVar
+                    PgslToken.KeywordDeclarationLet
                 ])
                 .required('variableName', PgslToken.Identifier)
                 .required(PgslToken.Colon)

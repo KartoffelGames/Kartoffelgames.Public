@@ -49,7 +49,7 @@ export class VariableDeclarationAst extends BaseDeclarationAst<VariableDeclarati
      */
     protected override onProcess(pContext: AbstractSyntaxTreeContext, pCst: VariableDeclarationCst): VariableDeclarationAstData {
         // Create attribute list.
-        const lAttributes: AttributeListAst = new AttributeListAst(pCst.attributeList, this).process(pContext);
+        const lAttributes: AttributeListAst = new AttributeListAst(pCst.attributeList).process(pContext);
 
         // Read type of type declaration.
         const lTypeDeclaration: TypeDeclarationAst = new TypeDeclarationAst(pCst.typeDeclaration).process(pContext);

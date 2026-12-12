@@ -24,7 +24,7 @@ export class StructDeclarationAst extends BaseDeclarationAst<StructDeclarationCs
     protected override onProcess(pContext: AbstractSyntaxTreeContext, pCst: StructDeclarationCst): StructDeclarationAstData {
         return {
             // Create attribute list.
-            attributes: new AttributeListAst(pCst.attributeList, this).process(pContext),
+            attributes: new AttributeListAst(pCst.attributeList).process(pContext),
             name: pCst.name,
 
             // Create every property.

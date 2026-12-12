@@ -36,7 +36,7 @@ export class FunctionDeclarationAst extends BaseDeclarationAst<FunctionDeclarati
                 type: 'AttributeList',
                 attributes: [],
                 range: pCst.range,
-            }, this).process(pContext),
+            }).process(pContext),
 
             // Map each declaration into a new overload ast.
             overloads: pCst.overloads.map((pOverloadDeclarationCst) => {

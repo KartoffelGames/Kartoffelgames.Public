@@ -40,7 +40,7 @@ export class FunctionOverloadDeclarationAst extends AbstractSyntaxTree<FunctionO
      */
     protected override onProcess(pContext: AbstractSyntaxTreeContext, pCst: FunctionOverloadDeclarationCst): FunctionOverloadDeclarationAstData {
         // Create attribute list for this declaration.
-        const lAttributes: AttributeListAst = new AttributeListAst(pCst.attributeList, this).process(pContext);
+        const lAttributes: AttributeListAst = new AttributeListAst(pCst.attributeList).process(pContext);
 
         // Create every generic type of this declaration and keep the restriction type declarations of each generic.
         const lGenericRestrictions: Map<PgslGenericType, Array<TypeDeclarationAst>> = new Map<PgslGenericType, Array<TypeDeclarationAst>>(pCst.generics.map((pGenericCst): [PgslGenericType, Array<TypeDeclarationAst>] => {

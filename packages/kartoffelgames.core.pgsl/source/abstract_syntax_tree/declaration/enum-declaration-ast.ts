@@ -26,7 +26,7 @@ export class EnumDeclarationAst extends BaseDeclarationAst<EnumDeclarationCst, E
      */
     protected override onProcess(pContext: AbstractSyntaxTreeContext, pCst: EnumDeclarationCst): EnumDeclarationAstData {
         // Create attribute list.
-        const lAttributes: AttributeListAst = new AttributeListAst(pCst.attributeList, this).process(pContext);
+        const lAttributes: AttributeListAst = new AttributeListAst(pCst.attributeList).process(pContext);
 
         // Read and convert enum values.
         const lEnumValues: Array<[string, IExpressionAst]> = this.processProperties(pContext, pCst);

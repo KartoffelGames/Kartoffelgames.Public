@@ -48,7 +48,7 @@ export class StructPropertyDeclarationAst extends AbstractSyntaxTree<StructPrope
      */
     protected override onProcess(pContext: AbstractSyntaxTreeContext, pCst: StructPropertyDeclarationCst): StructPropertyDeclarationAstData {
         // Create attribute list.
-        const lAttributes: AttributeListAst = new AttributeListAst(pCst.attributeList, this).process(pContext);
+        const lAttributes: AttributeListAst = new AttributeListAst(pCst.attributeList).process(pContext);
 
         // Get property type.
         const lTypeDeclaration: TypeDeclarationAst = new TypeDeclarationAst(pCst.typeDeclaration).process(pContext);

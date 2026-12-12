@@ -1,9 +1,7 @@
 import type { ForStatementCst } from '../../../concrete_syntax_tree/statement.type.ts';
-import { PgslDeclarationType } from '../../../enum/pgsl-declaration-type.enum.ts';
 import type { AbstractSyntaxTreeContext } from '../../abstract-syntax-tree-context.ts';
 import { ExpressionAstBuilder } from '../../expression/expression-ast-builder.ts';
 import type { IExpressionAst } from '../../expression/i-expression-ast.interface.ts';
-import { PgslBooleanType } from '../../type/definition/pgsl-boolean-type.ts';
 import { BaseStatementAst, StatementAstControlFlow, type StatementAstData } from '../base-statement-ast.ts';
 import { BlockStatementAst } from '../execution/block-statement-ast.ts';
 import { VariableDeclarationStatementAst } from '../execution/variable-declaration-statement-ast.ts';
@@ -26,34 +24,18 @@ export class ForStatementAst extends BaseStatementAst<ForStatementCst, ForStatem
             let lInit: VariableDeclarationStatementAst | null = null;
             if (pCst.init) {
                 lInit = new VariableDeclarationStatementAst(pCst.init).process(pContext);
-
-                // Variable must be a let
-                if (lInit.data.declarationType !== PgslDeclarationType.Let) {
-                    pContext.pushIncident('Initial of for loops must be a let declaration.', lInit);
-                }
             }
 
-            // Validate optional expression.
+            // Build optional expression.
             let lExpression: IExpressionAst | null = null;
             if (pCst.expression) {
                 lExpression = ExpressionAstBuilder.build(pCst.expression).process(pContext);
-
-                // Expression must be a boolean.
-                if (lExpression.data.resolveType.conversionRankTo(new PgslBooleanType()) === Number.POSITIVE_INFINITY) {
-                    pContext.pushIncident('Expression of for loops must resolve into a boolean.', lExpression);
-                }
             }
 
-            // Validate optional update statement.
+            // Build optional update statement.
             let lUpdate: BaseStatementAst | null = null;
             if (pCst.update) {
                 lUpdate = StatementAstBuilder.build(pCst.update).process(pContext);
-
-                // Parse update statement type
-                const lUpdateType = pCst.update.type;
-                if (lUpdateType !== 'AssignmentStatement' && lUpdateType !== 'IncrementDecrementStatement' && lUpdateType !== 'FunctionCallStatement') {
-                    pContext.pushIncident('For update statement must be either an assignment, increment or function statement.', lUpdate);
-                }
             }
 
             // Trace block.

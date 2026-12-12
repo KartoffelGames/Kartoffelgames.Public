@@ -1,3 +1,6 @@
+import { DoWhileStatementAst } from '../../../../abstract_syntax_tree/statement/branch/do-while-statement-ast.ts';
+import { ForStatementAst } from '../../../../abstract_syntax_tree/statement/branch/for-statement-ast.ts';
+import { WhileStatementAst } from '../../../../abstract_syntax_tree/statement/branch/while-statement-ast.ts';
 import { ContinueStatementAst, type ContinueStatementAstData } from '../../../../abstract_syntax_tree/statement/single/continue-statement-ast.ts';
 import { PgslValidatorProcessor } from '../../../pgsl-validator-processor.ts';
 
@@ -18,6 +21,9 @@ export class ContinueStatementAstValidationProcessor extends PgslValidatorProces
      * @param _pData - The syntax tree data to validate.
      */
     protected override onValidate(_pData: ContinueStatementAstData): void {
-        // TODO: Validate that the continue statement is placed inside a while, do-while or for loop, searched as enclosing ancestor with stackContains, where a switch between the loop and the continue is allowed.
+        // Only in Loops
+        if (!this.stackContains(WhileStatementAst) && !this.stackContains(DoWhileStatementAst) && !this.stackContains(ForStatementAst)) {
+            this.pushIncident('Continue statement can only be used within loops.');
+        }
     }
 }

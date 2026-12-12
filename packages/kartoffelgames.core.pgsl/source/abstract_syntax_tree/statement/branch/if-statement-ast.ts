@@ -2,7 +2,6 @@ import type { IfStatementCst } from '../../../concrete_syntax_tree/statement.typ
 import type { AbstractSyntaxTreeContext } from '../../abstract-syntax-tree-context.ts';
 import { ExpressionAstBuilder } from '../../expression/expression-ast-builder.ts';
 import type { IExpressionAst } from '../../expression/i-expression-ast.interface.ts';
-import { PgslBooleanType } from '../../type/definition/pgsl-boolean-type.ts';
 import { BaseStatementAst, StatementAstControlFlow, type StatementAstData } from '../base-statement-ast.ts';
 import { BlockStatementAst } from '../execution/block-statement-ast.ts';
 
@@ -17,16 +16,13 @@ export class IfStatementAst extends BaseStatementAst<IfStatementCst, IfStatement
      * @param pCst - Cst data.
      */
     protected onProcess(pContext: AbstractSyntaxTreeContext, pCst: IfStatementCst): IfStatementAstData {
-        // Validate expression.
-        const lExpression: IExpressionAst | null = ExpressionAstBuilder.build(pCst.expression).process(pContext);
-        if (!lExpression) {
-            throw new Error('Expression could not be build.');
-        }
+        // Build expression.
+        const lExpression: IExpressionAst = ExpressionAstBuilder.build(pCst.expression).process(pContext);
 
-        // Validate block.
+        // Build block.
         const lBlock: BlockStatementAst = new BlockStatementAst(pCst.block).process(pContext);
 
-        // Validate else block.
+        // Build else block.
         let lElse: BlockStatementAst | IfStatementAst | null = null;
         if (pCst.else) {
             // Check if else is another if statement or a block
@@ -35,11 +31,6 @@ export class IfStatementAst extends BaseStatementAst<IfStatementCst, IfStatement
             } else {
                 lElse = new BlockStatementAst(pCst.else as any).process(pContext);
             }
-        }
-
-        // Expression must be a boolean.
-        if (lExpression.data.resolveType.conversionRankTo(new PgslBooleanType()) === Number.POSITIVE_INFINITY) {
-            pContext.pushIncident('Expression of if must resolve into a boolean.', lExpression);
         }
 
         // Behaviors of both branches.

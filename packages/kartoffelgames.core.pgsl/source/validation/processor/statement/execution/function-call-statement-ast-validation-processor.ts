@@ -15,10 +15,12 @@ export class FunctionCallStatementAstValidationProcessor extends PgslValidatorPr
     /**
      * Validates the PGSL function call statement syntax tree.
      * 
-     * @param _pData - The syntax tree data to validate.
+     * @param pData - The syntax tree data to validate.
      */
-    protected override onValidate(_pData: FunctionCallStatementAstData): void {
-        // TODO: Validate the child function call expression.
+    protected override onValidate(pData: FunctionCallStatementAstData): void {
+        // Validate the child function call expression.
+        this.validateAst(pData.functionExpression);
+
         // TODO: Validate that the called function is no built-in function with a non-void return type, because WGSL declares those built-ins must_use and rejects them as a whole statement, skipped when the call resolved no function (new).
     }
 }

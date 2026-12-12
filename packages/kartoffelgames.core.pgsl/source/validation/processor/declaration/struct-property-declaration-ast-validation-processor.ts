@@ -85,7 +85,7 @@ export class StructPropertyDeclarationAstValidationProcessor extends PgslValidat
 
 
         // Validate that the BlendSource parameter is either 0 or 1.
-        if (typeof pData.meta.blendSrc === 'undefined' && pData.meta.blendSrc !== 0 && pData.meta.blendSrc !== 1) {
+        if (typeof pData.meta.blendSrc !== 'undefined' && pData.meta.blendSrc !== 0 && pData.meta.blendSrc !== 1) {
             this.pushIncident(`Blend source attribute parameter must be either zero or one.`);
         }
 

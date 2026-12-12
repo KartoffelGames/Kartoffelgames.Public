@@ -100,7 +100,7 @@ export class VariableDeclarationAstValidationProcessor extends PgslValidatorProc
         };
         const lMustBePlain = () => {
             if (!lType.isKind(BasePgslTypeKind.Plain)) {
-                this.pushIncident(`The type of declaration type "${pData}" must be a plain type.`);
+                this.pushIncident(`The type of declaration type "${pData.declarationType}" must be a plain type.`);
                 return;
             }
         };

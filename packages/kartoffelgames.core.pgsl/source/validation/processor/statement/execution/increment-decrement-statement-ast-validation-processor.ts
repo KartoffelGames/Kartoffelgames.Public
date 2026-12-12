@@ -1,4 +1,6 @@
 import { IncrementDecrementStatementAst, type IncrementDecrementStatementAstData } from '../../../../abstract_syntax_tree/statement/execution/increment-decrement-statement-ast.ts';
+import { PgslOperator } from '../../../../enum/pgsl-operator.enum.ts';
+import { PgslValueFixedState } from '../../../../enum/pgsl-value-fixed-state.ts';
 import { PgslValidatorProcessor } from '../../../pgsl-validator-processor.ts';
 
 /**
@@ -15,13 +17,33 @@ export class IncrementDecrementStatementAstValidationProcessor extends PgslValid
     /**
      * Validates the PGSL increment decrement statement syntax tree.
      * 
-     * @param _pData - The syntax tree data to validate.
+     * @param pData - The syntax tree data to validate.
      */
-    protected override onValidate(_pData: IncrementDecrementStatementAstData): void {
-        // TODO: Validate the child expression.
-        // TODO: Validate that the operator is ++ or --.
-        // TODO: Validate that the expression is a storage expression, like a variable name, an indexed value, a struct property or a dereferenced pointer.
-        // TODO: Validate that the expression is a variable and not a const, param, function parameter or other fixed value.
+    protected override onValidate(pData: IncrementDecrementStatementAstData): void {
+        // Validate the child expression.
+        this.validateAst(pData.expression);
+
+        // Create list of all increment and decrement operations.
+        const lIncrementDecrementOperatorList: Array<PgslOperator> = [
+            PgslOperator.Increment,
+            PgslOperator.Decrement
+        ];
+
+        // Validate operator.
+        if (!lIncrementDecrementOperatorList.includes(pData.operator)) {
+            this.pushIncident(`Invalid increment or decrement operator "${pData.operator}".`);
+        }
+
+        // Must be a storage.
+        if (!pData.expression.data.isStorage) {
+            this.pushIncident('Increment or decrement expression must be applied to a storage expression');
+        }
+
+        // Shouldnt be a const value.
+        if (pData.expression.data.fixedState !== PgslValueFixedState.Variable) {
+            this.pushIncident(`Increment or decrement expression must be a variable`);
+        }
+
         // TODO: Validate that the memory behind the expression is writable, which rejects uniform variables and storage variables without AccessMode read_write, also when reached through a pointer (new).
         // TODO: Validate that the type of the expression is int or uint, as WGSL only increments and decrements concrete integer scalars (new).
     }

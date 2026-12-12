@@ -1,4 +1,5 @@
 import { WhileStatementAst, type WhileStatementAstData } from '../../../../abstract_syntax_tree/statement/branch/while-statement-ast.ts';
+import { PgslBooleanType } from '../../../../abstract_syntax_tree/type/definition/pgsl-boolean-type.ts';
 import { PgslValidatorProcessor } from '../../../pgsl-validator-processor.ts';
 
 /**
@@ -15,11 +16,18 @@ export class WhileStatementAstValidationProcessor extends PgslValidatorProcessor
     /**
      * Validates the PGSL while statement syntax tree.
      * 
-     * @param _pData - The syntax tree data to validate.
+     * @param pData - The syntax tree data to validate.
      */
-    protected override onValidate(_pData: WhileStatementAstData): void {
-        // TODO: Validate the child condition expression.
-        // TODO: Validate the child block.
-        // TODO: Validate that the condition expression resolves to bool.
+    protected override onValidate(pData: WhileStatementAstData): void {
+        // Validate the child condition expression.
+        this.validateAst(pData.expression);
+
+        // Validate the child block.
+        this.validateAst(pData.block);
+
+        // Expression must be a boolean.
+        if (pData.expression.data.resolveType.conversionRankTo(new PgslBooleanType()) === Number.POSITIVE_INFINITY) {
+            this.pushIncident('Expression of while loops must resolve into a boolean.', pData.expression);
+        }
     }
 }

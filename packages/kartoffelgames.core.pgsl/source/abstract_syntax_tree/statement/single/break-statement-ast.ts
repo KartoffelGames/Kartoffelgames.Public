@@ -9,14 +9,9 @@ export class BreakStatementAst extends BaseStatementAst<BreakStatementCst, Break
     /**
      * Validate data of current structure.
      * 
-     * @param pContext - Validation context.
+     * @param _pContext - Validation context.
      */
-    protected onProcess(pContext: AbstractSyntaxTreeContext): BreakStatementAstData {
-        // Only in Loops and switch.
-        if (!pContext.hasScope('loop') && !pContext.hasScope('switch')) {
-            pContext.pushIncident('Break statement can only be used within loops or switch statements.', this);
-        }
-
+    protected onProcess(_pContext: AbstractSyntaxTreeContext): BreakStatementAstData {
         // Static behaviour.
         return {
             controlFlow: [StatementAstControlFlow.Break]

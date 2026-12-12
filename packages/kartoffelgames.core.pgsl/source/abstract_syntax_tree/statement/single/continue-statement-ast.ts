@@ -9,14 +9,9 @@ export class ContinueStatementAst extends BaseStatementAst<ContinueStatementCst,
     /**
      * Validate data of current structure.
      * 
-     * @param pContext - Validation context.
+     * @param _pContext - Validation context.
      */
-    protected onProcess(pContext: AbstractSyntaxTreeContext): ContinueStatementAstData {
-        // Only in Loops
-        if (!pContext.hasScope('loop')) {
-            pContext.pushIncident('Continue statement can only be used within loops.', this);
-        }
-
+    protected onProcess(_pContext: AbstractSyntaxTreeContext): ContinueStatementAstData {
         // Static behaviour.
         return {
             controlFlow: [StatementAstControlFlow.Continue]

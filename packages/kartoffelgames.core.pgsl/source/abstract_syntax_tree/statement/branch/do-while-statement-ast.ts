@@ -2,7 +2,6 @@ import type { DoWhileStatementCst } from '../../../concrete_syntax_tree/statemen
 import type { AbstractSyntaxTreeContext } from '../../abstract-syntax-tree-context.ts';
 import { ExpressionAstBuilder } from '../../expression/expression-ast-builder.ts';
 import type { IExpressionAst } from '../../expression/i-expression-ast.interface.ts';
-import { PgslBooleanType } from '../../type/definition/pgsl-boolean-type.ts';
 import { BaseStatementAst, StatementAstControlFlow, type StatementAstData } from '../base-statement-ast.ts';
 import { BlockStatementAst } from '../execution/block-statement-ast.ts';
 
@@ -21,11 +20,6 @@ export class DoWhileStatementAst extends BaseStatementAst<DoWhileStatementCst, D
         return pContext.pushScope('loop', () => {
             // Read attachments of expression.
             const lExpression: IExpressionAst = ExpressionAstBuilder.build(pCst.expression).process(pContext);
-
-            // Expression must be a boolean.
-            if (lExpression.data.resolveType.conversionRankTo(new PgslBooleanType()) === Number.POSITIVE_INFINITY) {
-                pContext.pushIncident('Expression of do-while loops must resolve into a boolean.', lExpression);
-            }
 
             // Create block statement.
             const lBlock: BlockStatementAst = new BlockStatementAst(pCst.block).process(pContext);

@@ -1,4 +1,5 @@
 import { DoWhileStatementAst, type DoWhileStatementAstData } from '../../../../abstract_syntax_tree/statement/branch/do-while-statement-ast.ts';
+import { PgslBooleanType } from '../../../../abstract_syntax_tree/type/definition/pgsl-boolean-type.ts';
 import { PgslValidatorProcessor } from '../../../pgsl-validator-processor.ts';
 
 /**
@@ -15,11 +16,18 @@ export class DoWhileStatementAstValidationProcessor extends PgslValidatorProcess
     /**
      * Validates the PGSL do while statement syntax tree.
      * 
-     * @param _pData - The syntax tree data to validate.
+     * @param pData - The syntax tree data to validate.
      */
-    protected override onValidate(_pData: DoWhileStatementAstData): void {
-        // TODO: Validate the child block.
-        // TODO: Validate the child condition expression.
-        // TODO: Validate that the condition expression resolves to bool.
+    protected override onValidate(pData: DoWhileStatementAstData): void {
+        // Validate the child block.
+        this.validateAst(pData.block);
+
+        // Validate the child condition expression.
+        this.validateAst(pData.expression);
+
+        // Expression must be a boolean.
+        if (pData.expression.data.resolveType.conversionRankTo(new PgslBooleanType()) === Number.POSITIVE_INFINITY) {
+            this.pushIncident('Expression of do-while loops must resolve into a boolean.', pData.expression);
+        }
     }
 }

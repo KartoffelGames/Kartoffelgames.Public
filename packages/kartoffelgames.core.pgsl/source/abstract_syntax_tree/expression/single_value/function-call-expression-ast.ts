@@ -166,7 +166,7 @@ export class FunctionCallExpressionAst extends AbstractSyntaxTree<FunctionCallEx
             // Assign address space to pointer types.
             if (lParameterType instanceof PgslPointerType) {
                 const lParameterExpressionAddressSpace: PgslValueAddressSpace = lParameterList[lParameterIndex].data.storageAddressSpace;
-                lParameterType.assignAddressSpace(lParameterExpressionAddressSpace, pContext);
+                lParameterType.assignAddressSpace(lParameterExpressionAddressSpace);
             }
         }
 

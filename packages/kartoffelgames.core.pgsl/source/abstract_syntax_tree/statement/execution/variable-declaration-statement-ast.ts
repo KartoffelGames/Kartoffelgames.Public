@@ -94,7 +94,7 @@ export class VariableDeclarationStatementAst extends BaseStatementAst<VariableDe
 
         // If a expression is present, read the address space and attach it to the pointer type.
         if (lType instanceof PgslPointerType && lExpression) {
-            lType.assignAddressSpace(lExpression.data.storageAddressSpace, pContext);
+            lType.assignAddressSpace(lExpression.data.storageAddressSpace);
         }
 
         return {

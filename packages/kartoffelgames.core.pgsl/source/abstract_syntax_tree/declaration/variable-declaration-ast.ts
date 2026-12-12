@@ -70,7 +70,7 @@ export class VariableDeclarationAst extends BaseDeclarationAst<VariableDeclarati
 
         // For pointer types, assign address space from expression.
         if (lExpression && lType instanceof PgslPointerType) {
-            lType.assignAddressSpace(lExpression.data.storageAddressSpace, pContext);
+            lType.assignAddressSpace(lExpression.data.storageAddressSpace);
         }
 
         // Read meta data.

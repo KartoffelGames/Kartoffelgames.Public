@@ -514,7 +514,7 @@ Deno.test('TypeDeclarationAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the integer length.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Array length expression must be of unsigned integer type.'
+                pIncident.message === 'Array length expression must be of integer type.'
             )).toBe(true);
         });
 
@@ -1046,7 +1046,7 @@ Deno.test('TypeDeclarationAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the integer template value.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Clip distance built-in template value must be an unsigned integer.'
+                pIncident.message === 'Clip distance built-in template value must be an integer.'
             )).toBe(true);
         });
 

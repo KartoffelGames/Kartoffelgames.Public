@@ -82,10 +82,9 @@ export class PgslPointerType extends BasePgslType {
      * @param pAddressSpace - Address space of pointer type.
      * @param pContext - Context.
      */
-    public assignAddressSpace(pAddressSpace: PgslValueAddressSpace, pContext: AbstractSyntaxTreeContext): void {
+    public assignAddressSpace(pAddressSpace: PgslValueAddressSpace): void {
         // When a address space is already assigned and the new one is different, report an error.
         if (this.mAssignedAddressSpace !== null && this.mAssignedAddressSpace !== pAddressSpace) {
-            pContext.pushIncident('Pointer address space is already assigned and cannot be changed');
             return;
         }
 

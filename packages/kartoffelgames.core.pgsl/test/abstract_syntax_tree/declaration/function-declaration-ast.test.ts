@@ -159,7 +159,7 @@ Deno.test('FunctionDeclarationAst - Parsing', async (pContext) => {
                 expect(lFunctionNode.data.overloads).toHaveLength(1);
                 expect(lFunctionNode.data.overloads[0].data.parameter).toHaveLength(1);
                 expect(lFunctionNode.data.overloads[0].data.parameter[0].name).toBe(lParameterName);
-                expect(lFunctionNode.data.overloads[0].data.parameter[0].type).toBeInstanceOf(TypeDeclarationAst);
+                expect(lFunctionNode.data.overloads[0].data.parameter[0].data.typeDeclaration).toBeInstanceOf(TypeDeclarationAst);
             });
 
             await pContext.step('Array', async () => {
@@ -177,7 +177,7 @@ Deno.test('FunctionDeclarationAst - Parsing', async (pContext) => {
                 expect(lFunctionNode.data.overloads).toHaveLength(1);
                 expect(lFunctionNode.data.overloads[0].data.parameter).toHaveLength(1);
                 expect(lFunctionNode.data.overloads[0].data.parameter[0].name).toBe(lParameterName);
-                expect(lFunctionNode.data.overloads[0].data.parameter[0].type).toBeInstanceOf(TypeDeclarationAst);
+                expect(lFunctionNode.data.overloads[0].data.parameter[0].data.typeDeclaration).toBeInstanceOf(TypeDeclarationAst);
             });
 
             await pContext.step('Vector', async () => {
@@ -195,7 +195,7 @@ Deno.test('FunctionDeclarationAst - Parsing', async (pContext) => {
                 expect(lFunctionNode.data.overloads).toHaveLength(1);
                 expect(lFunctionNode.data.overloads[0].data.parameter).toHaveLength(1);
                 expect(lFunctionNode.data.overloads[0].data.parameter[0].name).toBe(lParameterName);
-                expect(lFunctionNode.data.overloads[0].data.parameter[0].type).toBeInstanceOf(TypeDeclarationAst);
+                expect(lFunctionNode.data.overloads[0].data.parameter[0].data.typeDeclaration).toBeInstanceOf(TypeDeclarationAst);
             });
 
             await pContext.step('Matrix', async () => {
@@ -213,7 +213,7 @@ Deno.test('FunctionDeclarationAst - Parsing', async (pContext) => {
                 expect(lFunctionNode.data.overloads).toHaveLength(1);
                 expect(lFunctionNode.data.overloads[0].data.parameter).toHaveLength(1);
                 expect(lFunctionNode.data.overloads[0].data.parameter[0].name).toBe(lParameterName);
-                expect(lFunctionNode.data.overloads[0].data.parameter[0].type).toBeInstanceOf(TypeDeclarationAst);
+                expect(lFunctionNode.data.overloads[0].data.parameter[0].data.typeDeclaration).toBeInstanceOf(TypeDeclarationAst);
             });
 
             await pContext.step('Pointer', async (pContext) => {
@@ -232,7 +232,7 @@ Deno.test('FunctionDeclarationAst - Parsing', async (pContext) => {
                     expect(lFunctionNode.data.overloads).toHaveLength(1);
                     expect(lFunctionNode.data.overloads[0].data.parameter).toHaveLength(1);
                     expect(lFunctionNode.data.overloads[0].data.parameter[0].name).toBe(lParameterName);
-                    expect(lFunctionNode.data.overloads[0].data.parameter[0].type).toBeInstanceOf(TypeDeclarationAst);
+                    expect(lFunctionNode.data.overloads[0].data.parameter[0].data.typeDeclaration).toBeInstanceOf(TypeDeclarationAst);
                 });
 
                 await pContext.step('Vector', async () => {
@@ -250,7 +250,7 @@ Deno.test('FunctionDeclarationAst - Parsing', async (pContext) => {
                     expect(lFunctionNode.data.overloads).toHaveLength(1);
                     expect(lFunctionNode.data.overloads[0].data.parameter).toHaveLength(1);
                     expect(lFunctionNode.data.overloads[0].data.parameter[0].name).toBe(lParameterName);
-                    expect(lFunctionNode.data.overloads[0].data.parameter[0].type).toBeInstanceOf(TypeDeclarationAst);
+                    expect(lFunctionNode.data.overloads[0].data.parameter[0].data.typeDeclaration).toBeInstanceOf(TypeDeclarationAst);
                 });
 
                 await pContext.step('Array', async () => {
@@ -268,7 +268,7 @@ Deno.test('FunctionDeclarationAst - Parsing', async (pContext) => {
                     expect(lFunctionNode.data.overloads).toHaveLength(1);
                     expect(lFunctionNode.data.overloads[0].data.parameter).toHaveLength(1);
                     expect(lFunctionNode.data.overloads[0].data.parameter[0].name).toBe(lParameterName);
-                    expect(lFunctionNode.data.overloads[0].data.parameter[0].type).toBeInstanceOf(TypeDeclarationAst);
+                    expect(lFunctionNode.data.overloads[0].data.parameter[0].data.typeDeclaration).toBeInstanceOf(TypeDeclarationAst);
                 });
             });
         });
@@ -289,9 +289,9 @@ Deno.test('FunctionDeclarationAst - Parsing', async (pContext) => {
             expect(lFunctionNode.data.overloads).toHaveLength(1);
             expect(lFunctionNode.data.overloads[0].data.parameter).toHaveLength(2);
             expect(lFunctionNode.data.overloads[0].data.parameter[0].name).toBe(lParameterOneName);
-            expect(lFunctionNode.data.overloads[0].data.parameter[0].type).toBeInstanceOf(TypeDeclarationAst);
+            expect(lFunctionNode.data.overloads[0].data.parameter[0].data.typeDeclaration).toBeInstanceOf(TypeDeclarationAst);
             expect(lFunctionNode.data.overloads[0].data.parameter[1].name).toBe(lParameterTwoName);
-            expect(lFunctionNode.data.overloads[0].data.parameter[1].type).toBeInstanceOf(TypeDeclarationAst);
+            expect(lFunctionNode.data.overloads[0].data.parameter[1].data.typeDeclaration).toBeInstanceOf(TypeDeclarationAst);
         });
     });
 

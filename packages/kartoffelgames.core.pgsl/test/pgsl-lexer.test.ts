@@ -1473,19 +1473,6 @@ Deno.test('PgslLexer.tokenize()', async (pContext) => {
                 expect(lTokenList[2].type).toBe(PgslToken.Semicolon);
             });
 
-            await pContext.step('KeywordDeclarationVar', () => {
-                // Setup.
-                const lCodeString = `var testIdentifier;`;
-
-                // Process.
-                const lTokenList: Array<LexerToken<PgslToken>> = [...gPgslLexer.tokenize(lCodeString)];
-
-                // Evaluation.
-                expect(lTokenList[0].type).toBe(PgslToken.KeywordDeclarationVar);
-                expect(lTokenList[1].type).toBe(PgslToken.Identifier);
-                expect(lTokenList[2].type).toBe(PgslToken.Semicolon);
-            });
-
             await pContext.step('KeywordDeclarationStorage', () => {
                 // Setup.
                 const lCodeString = `storage testIdentifier;`;

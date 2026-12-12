@@ -12,7 +12,6 @@ import { TypeDeclarationAst } from '../general/type-declaration-ast.ts';
 import type { IValueStoreAst, ValueStoreAstData } from '../i-value-store-ast.interface.ts';
 import { BasePgslTypeKind, type BasePgslType } from '../type/definition/base-pgsl-type.ts';
 import { PgslPointerType } from '../type/definition/pgsl-pointer-type.ts';
-import { PgslTextureType } from '../type/definition/pgsl-texture-type.ts';
 import { BaseDeclarationAst, type DeclarationAstData } from './base-declaration-ast.ts';
 
 /**
@@ -63,22 +62,10 @@ export class VariableDeclarationAst extends BaseDeclarationAst<VariableDeclarati
         }
 
         // Try to parse declaration type.
-        let lDeclarationType: PgslDeclarationType | undefined = EnumUtil.cast(PgslDeclarationType, pCst.declarationType);
+        const lDeclarationType: PgslDeclarationType | undefined = EnumUtil.cast(PgslDeclarationType, pCst.declarationType);
         if (!lDeclarationType) {
-            pContext.pushIncident(`Declaration type "${pCst.declarationType}" can not be used for module scope variable declarations.`, this);
-
-            // Set default declaration type to avoid further errors.
-            // Private is a good default as it has the least restrictions.
-            lDeclarationType = PgslDeclarationType.Private;
-        }
-
-        // Validate attributes.
-        this.validateDeclaration(pContext, pCst, lAttributes, lDeclarationType, lType, lExpression);
-
-        // Validate if expression fits declaration type.
-        if (lExpression && lExpression.data.resolveType.conversionRankTo(lType) === Number.POSITIVE_INFINITY) {
-            // Expression type is not castable into declaration type.
-            pContext.pushIncident(`Initializing value has incompatible type.`, this);
+            // That should never happen but lets keep it here.
+            throw new Exception(`Declaration type "${pCst.declarationType}" is not known.`, this);
         }
 
         // For pointer types, assign address space from expression.
@@ -89,8 +76,8 @@ export class VariableDeclarationAst extends BaseDeclarationAst<VariableDeclarati
         // Read meta data.
         const lFixedState: PgslValueFixedState = this.getValueFixedState(lDeclarationType);
         const lAccessMode: PgslAccessMode = this.getAccessMode(lAttributes);
-        const lAddressSpace: PgslValueAddressSpace = this.getAddressSpace(pContext, pCst, lDeclarationType, lType);
-        const lBindingInformation: { bindGroupName: string; bindLocationName: string; } | null = this.getBindingInformation(pContext, lAttributes);
+        const lAddressSpace: PgslValueAddressSpace = this.getAddressSpace(lDeclarationType, lType);
+        const lBindingInformation: { bindGroupName: string; bindLocationName: string; } | null = this.getBindingInformation(lAttributes);
 
         // Return built data.
         return {
@@ -147,14 +134,12 @@ export class VariableDeclarationAst extends BaseDeclarationAst<VariableDeclarati
     /**
      * Gets the address space based on declaration type and value type.
      *
-     * @param pContext - Abstract syntax tree context.
-     * @param pCst - Cst data.
      * @param pDeclarationType - Declaration type.
      * @param pType - Value type.
      *
      * @returns The address space.
      */
-    private getAddressSpace(pContext: AbstractSyntaxTreeContext, pCst: VariableDeclarationCst, pDeclarationType: PgslDeclarationType, pType: BasePgslType): PgslValueAddressSpace {
+    private getAddressSpace(pDeclarationType: PgslDeclarationType, pType: BasePgslType): PgslValueAddressSpace {
         // For texture and sampler types, we always use texture address space.
         if (pType.isKind(BasePgslTypeKind.Sampler) || pType.isKind(BasePgslTypeKind.Texture)) {
             return PgslValueAddressSpace.Texture;
@@ -173,20 +158,18 @@ export class VariableDeclarationAst extends BaseDeclarationAst<VariableDeclarati
                 return PgslValueAddressSpace.Module;
         }
 
-        pContext.pushIncident(`Unable to determine address space for declaration type "${pCst.declarationType}".`, this);
-
+        // Unknown declarations are modules.
         return PgslValueAddressSpace.Module;
     }
 
     /**
      * Gets the binding information from attributes.
      *
-     * @param pContext - Abstract syntax tree context.
      * @param pAttributes - Attribute list.
      *
      * @returns The binding information or null if not present.
      */
-    private getBindingInformation(pContext: AbstractSyntaxTreeContext, pAttributes: AttributeListAst): { bindGroupName: string; bindLocationName: string; } | null {
+    private getBindingInformation(pAttributes: AttributeListAst): { bindGroupName: string; bindLocationName: string; } | null {
         // Default binding information is null.
         if (!pAttributes.hasAttribute(AttributeListAst.attributeNames.groupBinding)) {
             return null;
@@ -212,13 +195,7 @@ export class VariableDeclarationAst extends BaseDeclarationAst<VariableDeclarati
 
         // Both parameters must be a constant string.
         if (typeof lGroupNameExpression.data.constantValue !== 'string' || typeof lLocationNameExpression.data.constantValue !== 'string') {
-            pContext.pushIncident(`Attribute "GroupBinding" must have two constant string parameters.`, this);
             return null;
-        }
-
-        // Check for already used bindings.
-        if (!pContext.registerBindingName(lGroupNameExpression.data.constantValue, lLocationNameExpression.data.constantValue)) {
-            pContext.pushIncident(`Binding name "${lLocationNameExpression.data.constantValue}" in group "${lGroupNameExpression.data.constantValue}" is already used.`, this);
         }
 
         return {
@@ -265,176 +242,6 @@ export class VariableDeclarationAst extends BaseDeclarationAst<VariableDeclarati
         }
 
         return PgslValueFixedState.Variable;
-    }
-
-    /**
-     * Validate declaration based on its components.
-     * 
-     * @param pContext - Abstract syntax tree context.
-     * @param pCst - Cst data.
-     * @param pAttributes - Attribute list.
-     * @param pDeclarationType - Declaration type.
-     * @param pType - Declaration type.
-     * @param pExpression - Initialization expression.
-     */
-    private validateDeclaration(pContext: AbstractSyntaxTreeContext, pCst: VariableDeclarationCst, pAttributes: AttributeListAst, pDeclarationType: PgslDeclarationType, pType: BasePgslType, pExpression: IExpressionAst | null): void {
-        // A bunch of specific validation function to easy build a validation for each declaration type.
-        const lMustBeConstructible = () => {
-            if (!pType.isKind(BasePgslTypeKind.Constructible)) {
-                pContext.pushIncident(`The type of declaration type "${pCst.declarationType}" must be constructible.`, this);
-            }
-        };
-        const lMustBeScalar = () => {
-            if (!pType.isKind(BasePgslTypeKind.Scalar)) {
-                pContext.pushIncident(`The type of declaration type "${pCst.declarationType}" must be a scalar type.`, this);
-            }
-        };
-        const lMustHaveAnInitializer = () => {
-            if (!pCst.expression) {
-                pContext.pushIncident(`Declaration type "${pCst.declarationType}" must have an initializer.`, this);
-            }
-        };
-        const lMustNotHaveAnInitializer = () => {
-            if (pCst.expression) {
-                pContext.pushIncident(`Declaration type "${pCst.declarationType}" must not have an initializer.`, this);
-            }
-        };
-        const lMustBeHostShareable = () => {
-            if (!pType.isKind(BasePgslTypeKind.HostShareable)) {
-                pContext.pushIncident(`The type of declaration type "${pCst.declarationType}" must be host shareable.`, this);
-            }
-        };
-        const lMustHaveFixedFootprint = () => {
-            if (!pType.isKind(BasePgslTypeKind.FixedFootprint)) {
-                pContext.pushIncident(`The type of declaration type "${pCst.declarationType}" must have a fixed footprint.`, this);
-            }
-        };
-        const lExpressionMustBeConst = () => {
-            if (pExpression && pExpression.data.fixedState !== PgslValueFixedState.Constant) {
-                pContext.pushIncident(`The expression of declaration type "${pCst.declarationType}" must be a constant expression.`, this);
-            }
-        };
-        const lMustBePlain = () => {
-            if (!pType.isKind(BasePgslTypeKind.Plain)) {
-                pContext.pushIncident(`The type of declaration type "${pCst.declarationType}" must be a plain type.`, this);
-                return;
-            }
-        };
-        const lAllowedAttributes = (pAllowedAttributeList: Array<{ name: string, required: boolean; }>) => {
-            // Sort into required and optional attributes.
-            const lRequiredAttributes: Set<string> = new Set<string>();
-            const lOptionalAttributes: Set<string> = new Set<string>();
-            for (const lAttribute of pAllowedAttributeList) {
-                if (lAttribute.required) {
-                    lRequiredAttributes.add(lAttribute.name);
-                } else {
-                    lOptionalAttributes.add(lAttribute.name);
-                }
-            }
-
-            // Iterate over all attributes defined and check if they are allowed.
-            for (const lAttributeName of pAttributes.data.attributes.keys()) {
-                if (lRequiredAttributes.has(lAttributeName)) {
-                    // Required attribute is present.
-                    lRequiredAttributes.delete(lAttributeName);
-                } else if (lOptionalAttributes.has(lAttributeName)) {
-                    continue;
-                } else {
-                    // Unknown attribute is present.
-                    pContext.pushIncident(`Declaration type "${pCst.declarationType}" does not allow attribute "${lAttributeName}".`, this);
-                }
-            }
-
-            // Check if all required attributes are present.
-            for (const lRequiredAttributeName of lRequiredAttributes) {
-                pContext.pushIncident(`Declaration type "${pCst.declarationType}" requires attribute "${lRequiredAttributeName}".`, this);
-            }
-        };
-
-        switch (pDeclarationType) {
-            case PgslDeclarationType.Const: {
-                lMustBeConstructible();
-                lMustHaveAnInitializer();
-                lExpressionMustBeConst();
-                lAllowedAttributes([]);
-                break;
-            }
-            case PgslDeclarationType.Storage: {
-                lMustNotHaveAnInitializer();
-
-                // When storage is a texture no host shareable restrictions apply.
-                switch (true) {
-                    case pType instanceof PgslTextureType: {
-                        // Must be a storage texture.
-                        if (!PgslTextureType.isStorageTextureType(pType.textureType)) {
-                            pContext.pushIncident(`The type of declaration type "${pCst.declarationType}" must be a storage texture type.`, this);
-                        }
-                        break;
-                    }
-                    default: {
-                        // Only apply to plain types.
-                        lMustBeHostShareable();
-                    }
-                }
-
-                // Uniform require a [GroupBinding] attribute.
-                lAllowedAttributes([
-                    { name: 'GroupBinding', required: true },
-                    { name: 'AccessMode', required: false },
-                ]);
-                break;
-            }
-            case PgslDeclarationType.Uniform: {
-                // When its a texture or sampler, no other type restrictions apply.
-                switch (true) {
-                    case pType.isKind(BasePgslTypeKind.Sampler): {
-                        break;
-                    }
-                    case pType instanceof PgslTextureType: {
-                        if (PgslTextureType.isStorageTextureType(pType.textureType)) {
-                            pContext.pushIncident(`Storage textures are not allowed in uniform declarations.`, this);
-                        }
-                        break;
-                    }
-                    default: {
-                        // Only apply to plain types.
-                        lMustBeConstructible();
-                        lMustBeHostShareable();
-                    }
-                }
-
-                lMustNotHaveAnInitializer();
-
-                // Uniform require a [GroupBinding] attribute.
-                lAllowedAttributes([
-                    { name: 'GroupBinding', required: true },
-                    { name: 'AccessMode', required: false },
-                ]);
-                break;
-            }
-            case PgslDeclarationType.Workgroup: {
-                lMustHaveFixedFootprint();
-                lMustBePlain();
-                lAllowedAttributes([]);
-                break;
-            }
-            case PgslDeclarationType.Private: {
-                lMustBeConstructible();
-                lAllowedAttributes([]);
-                break;
-            }
-            case PgslDeclarationType.Param: {
-                lMustBeConstructible();
-                lMustBeScalar();
-                lMustHaveAnInitializer();
-                lAllowedAttributes([]);
-                break;
-            }
-            default: {
-                // Unknown declaration type.
-                pContext.pushIncident(`Declaration type "${pCst.declarationType}" can not be used for module scope variable declarations.`, this);
-            }
-        }
     }
 }
 

@@ -2,12 +2,10 @@ import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
  * Sampler type definition.
- * Represents a sampler resource used for texture sampling operations.
  */
 export class PgslSamplerType extends BasePgslType {
     /**
      * Type names for sampler types.
-     * Maps sampler type names to their string representations.
      */
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     public static get typeName() {

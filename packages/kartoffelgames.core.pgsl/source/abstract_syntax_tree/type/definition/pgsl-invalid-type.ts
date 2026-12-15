@@ -2,13 +2,11 @@ import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
  * Invalid type definition.
- * Represents an invalid or erroneous type that cannot be used in normal operations.
- * This type is used as a fallback when type resolution fails or encounters errors.
+ * Used as a fallback when type resolution fails or on other errors.
  */
 export class PgslInvalidType extends BasePgslType {
     /**
      * Type names for invalid types.
-     * Maps invalid type names to their string representations.
      */
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     public static get typeName() {

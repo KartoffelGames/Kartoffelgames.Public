@@ -2,12 +2,10 @@ import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
  * Vector type definition.
- * Represents a vector type with a specific dimension and component type.
  */
 export class PgslVectorType extends BasePgslType {
     /**
      * Type names for vector types.
-     * Maps vector type names to their string representations.
      */
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     public static get typeName() {

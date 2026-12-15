@@ -2,13 +2,11 @@ import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
  * Numeric type definition.
- * Represents all numeric types in PGSL including integers, floats, and abstract numeric types.
  * Handles type casting rules between different numeric types.
  */
 export class PgslNumericType extends BasePgslType {
     /**
      * Type names for all available numeric types.
-     * Maps numeric type names to their string representations.
      */
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     public static get typeName() {

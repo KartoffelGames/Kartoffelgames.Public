@@ -3,7 +3,6 @@ import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
  * Enum type.
- * Represents a user-defined enum type that contains multiple named values.
  */
 export class PgslEnumType extends BasePgslType {
     /**

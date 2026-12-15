@@ -1,5 +1,5 @@
 /**
- * Provides common functionality for type comparison, casting, and property management.
+ * Base type all types inherit from.
  */
 export abstract class BasePgslType {
     private readonly mTypeKind: BasePgslTypeKind;

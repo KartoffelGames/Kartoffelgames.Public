@@ -9,8 +9,6 @@ import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
  * Pointer type definition.
- * Represents a pointer type that references another type in memory.
- * Pointers allow indirect access to values and are used for referencing data.
  */
 export class PgslPointerType extends BasePgslType {
     /**

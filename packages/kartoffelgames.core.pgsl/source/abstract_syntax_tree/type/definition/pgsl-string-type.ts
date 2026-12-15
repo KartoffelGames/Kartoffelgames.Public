@@ -2,12 +2,10 @@ import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
  * String type definition.
- * Represents a string value used for text data.
  */
 export class PgslStringType extends BasePgslType {
     /**
      * Type names for string types.
-     * Maps string type names to their string representations.
      */
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     public static get typeName() {

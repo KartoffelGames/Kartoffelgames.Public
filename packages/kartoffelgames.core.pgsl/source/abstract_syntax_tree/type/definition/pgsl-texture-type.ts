@@ -4,12 +4,10 @@ import { BasePgslType, BasePgslTypeKind, type BasePgslTypeMeta } from './base-pg
 
 /**
  * Texture type definition.
- * Only storage textures have a texel format and an access mode.
  */
 export class PgslTextureType extends BasePgslType {
     /**
      * Type names for different texture variants.
-     * Maps texture type names to their string representations.
      */
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     public static get typeName() {

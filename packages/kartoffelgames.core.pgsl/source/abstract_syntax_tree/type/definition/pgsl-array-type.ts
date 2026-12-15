@@ -4,8 +4,6 @@ import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
  * Array type definition.
- * Represents both fixed-size and runtime-sized arrays of a specific element type.
- * Arrays are indexable composite types that can contain multiple elements of the same type.
  */
 export class PgslArrayType extends BasePgslType {
     /**

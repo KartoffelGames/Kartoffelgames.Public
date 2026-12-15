@@ -2,12 +2,10 @@ import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
  * Void type definition.
- * Represents the absence of a value, typically used as function return type.
  */
 export class PgslVoidType extends BasePgslType {
     /**
      * Type names for void types.
-     * Maps void type names to their string representations.
      */
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     public static get typeName() {

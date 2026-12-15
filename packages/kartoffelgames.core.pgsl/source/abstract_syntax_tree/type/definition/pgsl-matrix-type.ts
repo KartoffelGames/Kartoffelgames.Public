@@ -4,15 +4,12 @@ import { PgslVectorType } from './pgsl-vector-type.ts';
 
 /**
  * Matrix type definition.
- * Represents a matrix type with specific row and column dimensions and component numeric type.
- * Matrices are composite types used for linear algebra operations in graphics programming.
  * 
  * MATRIXES ARE ALWAYS COLUMN MAJOR ORDERED.
  */
 export class PgslMatrixType extends BasePgslType {
     /**
      * Type names for all available matrix dimensions.
-     * Maps matrix type names to their string representations.
      */
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     public static get typeName() {

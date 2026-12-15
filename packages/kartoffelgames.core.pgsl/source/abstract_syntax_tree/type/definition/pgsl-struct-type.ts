@@ -3,8 +3,6 @@ import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
  * Struct type definition.
- * Represents a user-defined struct type that contains multiple named fields.
- * Struct types are composite types that can be used to group related data.
  */
 export class PgslStructType extends BasePgslType {
     /**

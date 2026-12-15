@@ -2,12 +2,10 @@ import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
  * Boolean type definition.
- * Represents a boolean value that can be either true or false.
  */
 export class PgslBooleanType extends BasePgslType {
     /**
      * Type names for boolean types.
-     * Maps boolean type names to their string representations.
      */
     // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
     public static get typeName() {

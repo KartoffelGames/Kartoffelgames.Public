@@ -7,8 +7,7 @@ import { PgslNumericType } from './pgsl-numeric-type.ts';
 import { PgslVectorType } from './pgsl-vector-type.ts';
 
 /**
- * Built-in type definition that represents PGSL built-in types.
- * These are predefined types that map to specific underlying types and are used for shader built-in values like vertex indices, positions, workgroup IDs, etc.
+ * Built-in type definition.
  */
 export class PgslBuildInType extends BasePgslType {
     /**

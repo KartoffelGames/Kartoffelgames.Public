@@ -1,13 +1,12 @@
 import { Dictionary, Exception } from '@kartoffelgames/core';
-import { PgslAccessModeEnum } from '../../feature_set/enum/pgsl-access-mode-enum.ts';
-import { PgslInterpolateSamplingEnum } from '../../feature_set/enum/pgsl-interpolate-sampling-enum.ts';
-import { PgslInterpolateTypeEnum } from '../../feature_set/enum/pgsl-interpolate-type-enum.ts';
 import type { ExpressionCst } from '../../concrete_syntax_tree/expression.type.ts';
 import type { AttributeListCst } from '../../concrete_syntax_tree/general.type.ts';
 import { PgslValueFixedState } from '../../enum/pgsl-value-fixed-state.ts';
+import { PgslAccessModeEnum } from '../../feature_set/enum/pgsl-access-mode-enum.ts';
+import { PgslInterpolateSamplingEnum } from '../../feature_set/enum/pgsl-interpolate-sampling-enum.ts';
+import { PgslInterpolateTypeEnum } from '../../feature_set/enum/pgsl-interpolate-type-enum.ts';
 import type { AbstractSyntaxTreeContext } from '../abstract-syntax-tree-context.ts';
 import { AbstractSyntaxTree, type AbstractSyntaxTreeConstructor } from '../abstract-syntax-tree.ts';
-import type { BaseDeclarationAst } from '../declaration/base-declaration-ast.ts';
 import { FunctionOverloadDeclarationAst } from '../declaration/function-overload-declaration-ast.ts';
 import { StructPropertyDeclarationAst } from '../declaration/struct-property-declaration-ast.ts';
 import { VariableDeclarationAst } from '../declaration/variable-declaration-ast.ts';
@@ -52,6 +51,19 @@ export class AttributeListAst extends AbstractSyntaxTree<AttributeListCst, Attri
             throw new Exception(`Attribute definitions have not been initialized yet.`, AttributeListAst);
         }
         return AttributeListAst.mValidAttributes;
+    }
+
+    /**
+     * Create an empty attribute list.
+     * 
+     * @returns an empty attribute list.
+     */
+    public static empty(): AttributeListAst{
+        return new AttributeListAst({
+            attributeList: new Array<AttributeListAstDataAttribute>(),
+            attributes: new Map<PgslAttributeName, Array<IExpressionAst>>(),
+            metaValues: new Map<string, string>()
+        });
     }
 
     /**

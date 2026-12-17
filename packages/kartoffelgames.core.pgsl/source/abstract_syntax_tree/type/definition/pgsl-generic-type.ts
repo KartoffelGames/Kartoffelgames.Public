@@ -141,5 +141,4 @@ export class PgslGenericType extends BasePgslType {
         // A generic is only fully equal if its the same cached reference. Otherwise its just a passthrough to another (different) generic.
         return pTarget === this;
     }
-
 }

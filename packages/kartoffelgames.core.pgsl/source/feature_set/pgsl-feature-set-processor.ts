@@ -8,6 +8,7 @@ import { StructDeclarationAst } from '../abstract_syntax_tree/declaration/struct
 import { StructPropertyDeclarationAst } from '../abstract_syntax_tree/declaration/struct-property-declaration-ast.ts';
 import type { IExpressionAst } from '../abstract_syntax_tree/expression/i-expression-ast.interface.ts';
 import { StringValueExpressionAst } from '../abstract_syntax_tree/expression/single_value/string-value-expression-ast.ts';
+import { AttributeListAst } from "../abstract_syntax_tree/general/attribute-list-ast.ts";
 import { TypeDeclarationAst } from '../abstract_syntax_tree/general/type-declaration-ast.ts';
 import { StatementAstControlFlow } from '../abstract_syntax_tree/statement/base-statement-ast.ts';
 import { BlockStatementAst } from '../abstract_syntax_tree/statement/execution/block-statement-ast.ts';
@@ -76,9 +77,11 @@ export abstract class PgslFeatureSetProcessor {
         }
 
         return new EnumDeclarationAst({
+            attributes: AttributeListAst.empty(),
             name: pName,
             valuesType: this.types.create(PgslStringType),
-            values: lValues
+            values: lValues,
+            propertyList: Array.from(lValues.entries())
         });
     }
 
@@ -136,13 +139,19 @@ export abstract class PgslFeatureSetProcessor {
             });
 
             // Convert the generic type declaration back into the actual type.
-            const lGenerics: Array<PgslGenericType> = [...lOverloadGenericsMapping.values().map((pGenericTypeDeclaration) => {
-                return pGenericTypeDeclaration.data.type as PgslGenericType;
-            })];
+            const lGenerics: Map<PgslGenericType, Array<TypeDeclarationAst>> = new Map<PgslGenericType, Array<TypeDeclarationAst>>();
+            for (const pGenericTypeDeclaration of lOverloadGenericsMapping.values()) {
+                const lGenericType: PgslGenericType = pGenericTypeDeclaration.data.type as PgslGenericType;
+                lGenerics.set(lGenericType, Array.from(lGenericType.restrictions));
+            }
 
             return new FunctionOverloadDeclarationAst(pName, {
+                attributes: AttributeListAst.empty(),
                 name: pName,
-                generics: lGenerics,
+                generic: {
+                    types: Array.from(lGenerics.keys()),
+                    restrictions: lGenerics,
+                },
                 parameter: lParameters,
                 returnType: lGetOverloadType(pOverload.returnType),
                 block: this.createEmptyBlock()
@@ -150,6 +159,7 @@ export abstract class PgslFeatureSetProcessor {
         });
 
         return new FunctionDeclarationAst({
+            attributes: AttributeListAst.empty(),
             name: pName,
             isConstant: pOptions.constant ?? false,
             explicitGenerics: pOptions.explicitGenerics ?? false,
@@ -199,6 +209,7 @@ export abstract class PgslFeatureSetProcessor {
         const lProperties: Array<StructPropertyDeclarationAst> = new Array<StructPropertyDeclarationAst>();
 
         const lStruct: StructDeclarationAst = new StructDeclarationAst({
+            attributes: AttributeListAst.empty(),
             name: pName,
             properties: lProperties
         });
@@ -207,6 +218,7 @@ export abstract class PgslFeatureSetProcessor {
         for (const [lPropertyName, lPropertyType] of Object.entries(pProperties)) {
             // Create new 
             const lStructProperty: StructPropertyDeclarationAst = new StructPropertyDeclarationAst({
+                attributes: AttributeListAst.empty(),
                 name: lPropertyName,
                 typeDeclaration: new TypeDeclarationAst({ type: lPropertyType }),
                 meta: {}

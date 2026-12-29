@@ -139,22 +139,19 @@ export abstract class PgslFeatureSetProcessor {
             });
 
             // Convert the generic type declaration back into the actual type.
-            const lGenerics: Map<PgslGenericType, Array<TypeDeclarationAst>> = new Map<PgslGenericType, Array<TypeDeclarationAst>>();
+            const lGenerics: Array<PgslGenericType> = new Array<PgslGenericType>();
             for (const pGenericTypeDeclaration of lOverloadGenericsMapping.values()) {
-                const lGenericType: PgslGenericType = pGenericTypeDeclaration.data.type as PgslGenericType;
-                lGenerics.set(lGenericType, Array.from(lGenericType.restrictions));
+                lGenerics.push(pGenericTypeDeclaration.data.type as PgslGenericType);
             }
 
             return new FunctionOverloadDeclarationAst(pName, {
                 attributes: AttributeListAst.empty(),
                 name: pName,
-                generic: {
-                    types: Array.from(lGenerics.keys()),
-                    restrictions: lGenerics,
-                },
+                generics: lGenerics,
+                genericRestrictions: new Array<TypeDeclarationAst>(),
                 parameter: lParameters,
                 returnType: lGetOverloadType(pOverload.returnType),
-                block: this.createEmptyBlock()
+                block: this.createEmptyBlock(),
             });
         });
 

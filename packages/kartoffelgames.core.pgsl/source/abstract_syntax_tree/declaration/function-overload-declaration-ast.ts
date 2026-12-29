@@ -6,6 +6,7 @@ import type { IExpressionAst } from '../expression/i-expression-ast.interface.ts
 import { AttributeListAst } from '../general/attribute-list-ast.ts';
 import { TypeDeclarationAst } from '../general/type-declaration-ast.ts';
 import { BlockStatementAst } from '../statement/execution/block-statement-ast.ts';
+import { BasePgslType } from "../type/definition/base-pgsl-type.ts";
 import { PgslGenericType } from '../type/definition/pgsl-generic-type.ts';
 import { PgslStructType } from '../type/definition/pgsl-struct-type.ts';
 import type { DeclarationAstData } from './base-declaration-ast.ts';
@@ -42,23 +43,23 @@ export class FunctionOverloadDeclarationAst extends AbstractSyntaxTree<FunctionO
         // Create attribute list for this declaration.
         const lAttributes: AttributeListAst = new AttributeListAst(pCst.attributeList).process(pContext);
 
+        const lGenericRestrictionDeclarations: Array<TypeDeclarationAst> = new Array<TypeDeclarationAst>();
+
         // Create every generic type of this declaration and keep the restriction type declarations of each generic.
-        const lGenericRestrictions: Map<PgslGenericType, Array<TypeDeclarationAst>> = new Map<PgslGenericType, Array<TypeDeclarationAst>>(pCst.generics.map((pGenericCst): [PgslGenericType, Array<TypeDeclarationAst>] => {
+        const lGenericTypes: Array<PgslGenericType> = pCst.generics.map((pGenericCst): PgslGenericType => {
             // Create generic restrictions as type declarations.
             const lRestrictionTypeDeclarations: Array<TypeDeclarationAst> = pGenericCst.restrictions.map((pRestrictionTypeDeclarationCst) => {
                 return new TypeDeclarationAst(pRestrictionTypeDeclarationCst).process(pContext);
             });
 
+            // Concat all restrictions.
+            lGenericRestrictionDeclarations.push(...lRestrictionTypeDeclarations);
+
             // Create the generic with the raw restriction types.
-            const lGenericType: PgslGenericType = new PgslGenericType(pGenericCst.name, lRestrictionTypeDeclarations.map((pRestrictionTypeDeclaration) => {
-                return pRestrictionTypeDeclaration.data.type;
+            return new PgslGenericType(pGenericCst.name, lRestrictionTypeDeclarations.map((pDeclaration) => {
+                return pDeclaration.data.type;
             }));
-
-            return [lGenericType, lRestrictionTypeDeclarations];
-        }));
-
-        // Every generic type of this declaration.
-        const lGenericTypes: Array<PgslGenericType> = [...lGenericRestrictions.keys()];
+        });
 
         return pContext.pushScope('function', () => {
             // Create parameter list.
@@ -85,10 +86,8 @@ export class FunctionOverloadDeclarationAst extends AbstractSyntaxTree<FunctionO
                 parameter: lParameterList,
                 returnType: lReturnTypeDeclaration,
                 block: lBlock,
-                generic: {
-                    types: lGenericTypes,
-                    restrictions: lGenericRestrictions
-                }
+                generics: lGenericTypes,
+                genericRestrictions: lGenericRestrictionDeclarations
             };
 
             // Find entry point.
@@ -187,17 +186,7 @@ export type FunctionOverloadDeclarationAstData = {
     /**
      * Function generic types.
      */
-    generic: {
-        /**
-         * Just the generic types.
-         */
-        types: Array<PgslGenericType>;
-
-        /**
-         * Restriction type declarations of every generic.
-         */
-        restrictions: Map<PgslGenericType, Array<TypeDeclarationAst>>;
-    };
+    generics: Array<PgslGenericType>;
 
     /**
      * Function parameter list.
@@ -218,6 +207,12 @@ export type FunctionOverloadDeclarationAstData = {
      * Function entry point information.
      */
     entryPoint?: FunctionOverloadDeclarationAstDataEntryPoint;
+
+    /**
+     * Optional generic restrictions.
+     * Can be left empty because its only used for validation.
+     */
+    genericRestrictions: Array<TypeDeclarationAst>;
 } & DeclarationAstData;
 
 /**

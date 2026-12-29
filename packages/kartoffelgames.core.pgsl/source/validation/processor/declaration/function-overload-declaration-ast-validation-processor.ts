@@ -30,10 +30,8 @@ export class FunctionOverloadDeclarationAstValidationProcessor extends PgslValid
         this.validateAst(pData.attributes);
 
         // Validate the child restriction type declarations of every generic.
-        for (const lRestrictionTypeDeclarations of pData.generic.restrictions.values()) {
-            for (const lRestrictionTypeDeclaration of lRestrictionTypeDeclarations) {
-                this.validateAst(lRestrictionTypeDeclaration);
-            }
+        for (const lRestrictionTypeDeclaration of pData.genericRestrictions) {
+            this.validateAst(lRestrictionTypeDeclaration);
         }
 
         // Validate the child return type declaration.
@@ -43,7 +41,7 @@ export class FunctionOverloadDeclarationAstValidationProcessor extends PgslValid
         this.validateAst(pData.block);
 
         // Validate that an entry point overload has no generics.
-        if (pData.entryPoint && pData.generic.types.length > 0) {
+        if (pData.entryPoint && pData.generics.length > 0) {
             this.pushIncident(`The ${pData.entryPoint.stage} entry point must not have generic parameters.`);
         }
 
@@ -56,7 +54,7 @@ export class FunctionOverloadDeclarationAstValidationProcessor extends PgslValid
 
             // Validate that every generic parameter has its generic defined as function generic.
             const lParameterType: BasePgslType = lParameter.data.type;
-            if (lParameterType instanceof PgslGenericType && !pData.generic.restrictions.has(lParameterType)) {
+            if (lParameterType instanceof PgslGenericType && !pData.generics.includes(lParameterType)) {
                 this.pushIncident(`Generic parameter name "${lParameterType.name}" is not defined for this function header.`);
             }
 
@@ -71,7 +69,7 @@ export class FunctionOverloadDeclarationAstValidationProcessor extends PgslValid
 
         // Validate that generics names have no dublicates.
         const lGenericNames: Set<string> = new Set<string>();
-        for (const lGeneric of pData.generic.types) {
+        for (const lGeneric of pData.generics) {
             if (lGenericNames.has(lGeneric.name)) {
                 this.pushIncident(`Generic type name "${lGeneric.name}" is already defined for this function header.`);
             }

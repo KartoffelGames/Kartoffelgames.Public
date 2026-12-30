@@ -50,6 +50,9 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      * @returns The WGSL array type string.
      */
     private transpileArrayType(pType: PgslArrayType): string {
+        // Register used symbol.
+        this.meta.useSymbol('array');
+
         // None concrete component types are expressed as an unknown array.
         if (!pType.componentType.isKind(BasePgslTypeKind.Concrete)) {
             return `array`;
@@ -74,6 +77,9 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      * @returns The WGSL matrix type string.
      */
     private transpileMatrixType(pType: PgslMatrixType): string {
+        // Register used symbol.
+        this.meta.useSymbol('mat');
+
         const lMatrixTypename: string = `mat${pType.columnCount}x${pType.rowCount}`;
 
         // None concrete component types are expressed as unknown matrices.
@@ -95,16 +101,23 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      * @throws {Exception} Abstract numeric types should not appear in WGSL output.
      */
     private transpileNumericType(pType: PgslNumericType): string {
-        switch (pType.numericTypeName) {
-            case PgslNumericType.typeName.signedInteger: return 'i32';
-            case PgslNumericType.typeName.unsignedInteger: return 'u32';
-            case PgslNumericType.typeName.float16: return 'f16';
-            case PgslNumericType.typeName.float32: return 'f32';
+        const lNumericTypeName: string = (() => {
+            switch (pType.numericTypeName) {
+                case PgslNumericType.typeName.signedInteger: return 'i32';
+                case PgslNumericType.typeName.unsignedInteger: return 'u32';
+                case PgslNumericType.typeName.float16: return 'f16';
+                case PgslNumericType.typeName.float32: return 'f32';
 
-            // Invalid types.
-            default:
-                throw new Exception(`Numeric type ${pType.numericTypeName} should not appear in WGSL output`, this);
-        }
+                // Invalid types.
+                default:
+                    throw new Exception(`Numeric type ${pType.numericTypeName} should not appear in WGSL output`, this);
+            }
+        })();
+
+        // Register used symbol.
+        this.meta.useSymbol(lNumericTypeName);
+
+        return lNumericTypeName;
     }
 
     /**
@@ -131,6 +144,10 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
         // Transpile the referenced type.
         const lReferencedTypeWgsl: string = this.transpileType(pType.referencedType);
 
+        // Register used symbol.
+        this.meta.useSymbol(lAddressSpace);
+        this.meta.useSymbol('ptr');
+
         return `ptr<${lAddressSpace},${lReferencedTypeWgsl}>`;
     }
 
@@ -142,11 +159,18 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      * @returns The WGSL sampler type string ("sampler" or "sampler_comparison").
      */
     private transpileSamplerType(pType: PgslSamplerType): string {
-        if (pType.comparison) {
-            return 'sampler_comparison';
-        } else {
+        const lSampleType = (() => {
+            if (pType.comparison) {
+                return 'sampler_comparison';
+            }
+
             return 'sampler';
-        }
+        })();
+
+        // Register used symbol.
+        this.meta.useSymbol(lSampleType);
+
+        return lSampleType;
     }
 
     /**
@@ -194,6 +218,9 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
         }
 
         const [lWgslTextureName, lWgslTextureMode] = lWgslTexture;
+
+        // Register used symbol.
+        this.meta.useSymbol(lWgslTextureName);
 
         // For regular textures, include the sampled type
         if (lWgslTextureMode === 'regular') {
@@ -317,6 +344,9 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      * @returns The WGSL vector type string.
      */
     private transpileVectorType(pType: PgslVectorType): string {
+        // Register used symbol.
+        this.meta.useSymbol('vec');
+
         const lVectorTypename: string = `vec${pType.dimension}`;
 
         // None concrete component types are expressed as unknown matrices.

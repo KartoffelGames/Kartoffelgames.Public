@@ -1,6 +1,6 @@
 import type { DocumentCst } from '../concrete_syntax_tree/general.type.ts';
 import type { PgslFeatureSet } from '../feature_set/pgsl-feature-set.ts';
-import type { AbstractSyntaxTreeContext, AbstractSyntaxTreeSymbolUsageName } from './abstract-syntax-tree-context.ts';
+import type { AbstractSyntaxTreeContext } from './abstract-syntax-tree-context.ts';
 import { AbstractSyntaxTree } from './abstract-syntax-tree.ts';
 import type { BaseDeclarationAst } from './declaration/base-declaration-ast.ts';
 import { DeclarationAstBuilder } from './declaration/declaration-ast-builder.ts';
@@ -32,9 +32,6 @@ export class DocumentAst extends AbstractSyntaxTree<DocumentCst, DocumentAstData
      * @returns Processed document data.
      */
     protected override onProcess(pContext: AbstractSyntaxTreeContext, pCst: DocumentCst): DocumentAstData {
-        // Document is the only ast that create its own context object.
-        pContext.setDocument(this);
-
         // Prepare data containers.
         const lDocumentData: DocumentAstData = {
             content: new Array<BaseDeclarationAst>(),
@@ -67,4 +64,3 @@ export type DocumentAstData = {
     content: Array<BaseDeclarationAst>;
     metaValues: Map<string, string>;
 };
-

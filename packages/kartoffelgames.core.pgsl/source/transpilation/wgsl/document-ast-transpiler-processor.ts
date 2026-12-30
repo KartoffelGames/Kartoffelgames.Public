@@ -50,7 +50,7 @@ export class DocumentAstTranspilerProcessor extends TranspilerProcessor<Document
         }
 
         // Prepend used extensions.
-        lResult = this.registerUsedExtensions(pInstance) + lResult;
+        lResult = this.registerUsedExtensions() + lResult;
 
         return lResult;
     }
@@ -58,32 +58,32 @@ export class DocumentAstTranspilerProcessor extends TranspilerProcessor<Document
     /**
      * Registers the used WGSL extensions based on the symbols used in the document.
      * 
-     * @param pInstance - The document AST instance.
-     * 
      * @returns A string containing the WGSL extension enable statements.
      */
-    private registerUsedExtensions(pInstance: DocumentAst): string {
+    private registerUsedExtensions(): string {
+        
+
         const lUsedExtensions: Array<string> = new Array<string>();
 
         // F16 extension.
-        if (pInstance.data.symbolUsages.has(PgslNumericType.typeName.float16)) {
+        if (this.meta.symbols.has(PgslNumericType.typeName.float16)) {
             lUsedExtensions.push('f16');
         }
 
         // Clip distances extension.
-        if (pInstance.data.symbolUsages.has(PgslBuildInType.typeName.clipDistances)) {
+        if (this.meta.symbols.has(PgslBuildInType.typeName.clipDistances)) {
             lUsedExtensions.push('clip_distances');
         }
 
         // Dual source blend extension.
-        if (pInstance.data.symbolUsages.has(AttributeListAst.attributeNames.blendSource)) {
+        if (this.meta.symbols.has(AttributeListAst.attributeNames.blendSource)) {
             lUsedExtensions.push('dual_source_blending');
         }
 
         // Subgroups are omitted for now.
 
         // Primitive index.
-        if (pInstance.data.symbolUsages.has(PgslBuildInType.typeName.primitiveIndex)) {
+        if (this.meta.symbols.has(PgslBuildInType.typeName.primitiveIndex)) {
             lUsedExtensions.push('primitive_index');
         }
 

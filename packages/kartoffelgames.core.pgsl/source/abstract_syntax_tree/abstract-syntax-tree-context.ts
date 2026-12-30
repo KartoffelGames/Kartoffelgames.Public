@@ -15,25 +15,8 @@ import { PgslTypeCache } from './type/pgsl-type-cache.ts';
  * Manages variable visibility, scope hierarchy, and value tracking within a specific scope context.
  */
 export class AbstractSyntaxTreeContext {
-    private readonly mBindingNames: Map<string, Map<string, number>>;
-    private mDocument: DocumentAst | null;
     private mScope: AbstractSyntaxTreeScope | null;
-    private readonly mTypeCache: PgslTypeCache;
-
-    /**
-     * Gets the document associated with this context.
-     *
-     * @returns The document AST node.
-     *
-     * @throws {Error} When no document is set for this context.
-     */
-    public get document(): DocumentAst {
-        if (!this.mDocument) {
-            throw new Exception(`No document is set for this context.`, this);
-        }
-
-        return this.mDocument;
-    }
+    private readonly mTypeCache: PgslTypeCache;    
 
     /**
      * Get context types.
@@ -47,12 +30,7 @@ export class AbstractSyntaxTreeContext {
      */
     public constructor() {
         this.mScope = null;
-        this.mDocument = null;
-
         this.mTypeCache = new PgslTypeCache();
-
-        // Initialize maps.
-        this.mBindingNames = new Map<string, Map<string, number>>();
     }
 
     /**
@@ -135,33 +113,6 @@ export class AbstractSyntaxTreeContext {
     }
 
     /**
-     * Registers a binding name in the current context.
-     * Retuns true if the binding name was newly registered, false if it already existed.
-     * 
-     * @param pBindGroupName - The bind group name. 
-     * @param pBindingName - The binding name.
-     * 
-     * @returns True if the binding name was newly registered, false if it already existed.
-     */
-    public registerBindingName(pBindGroupName: string, pBindingName: string): boolean {
-        // Create bind group map if it does not exist.
-        if (!this.mBindingNames.has(pBindGroupName)) {
-            this.mBindingNames.set(pBindGroupName, new Map<string, number>());
-        }
-
-        const lBindingMap: Map<string, number> = this.mBindingNames.get(pBindGroupName)!;
-
-        // Check if binding name already exists.
-        if (lBindingMap.has(pBindingName)) {
-            return false;
-        }
-
-        // Register new binding name.
-        lBindingMap.set(pBindingName, lBindingMap.size);
-        return true;
-    }
-
-    /**
      * Sets a value in this scope.
      * 
      * @param pName - The name of the value.
@@ -169,7 +120,7 @@ export class AbstractSyntaxTreeContext {
      * 
      * @throws Error if the value already exists in this scope.
      */
-    public registerScopeItem(pScopeItem: ISyntaxTreeContextItem){
+    public registerScopeItem(pScopeItem: ISyntaxTreeContextItem) {
         // Ensure there is an active scope.
         if (!this.mScope) {
             throw new Exception(`Cannot add value '${pScopeItem.name}' because there is no active scope.`, this);
@@ -183,19 +134,6 @@ export class AbstractSyntaxTreeContext {
         this.mScope.values.set(pScopeItem.name, pScopeItem);
 
         return true;
-    }
-
-    /**
-     * Sets the document for this context.
-     * 
-     * @param pDocument - The document AST node to set.
-     */
-    public setDocument(pDocument: DocumentAst): void {
-        if (this.mDocument) {
-            throw new Exception(`Document is already set for this scope.`, this);
-        }
-
-        this.mDocument = pDocument;
     }
 }
 

@@ -7,6 +7,14 @@ export class TranspilationMeta {
     private readonly mBindingNameResolutions: Map<string, TranspilationMetaBindingNameResolutions>;
     private readonly mBindings: Map<VariableDeclarationAst, TranspilationMetaBinding>;
     private readonly mStructLocations: Map<StructDeclarationAst, Map<StructPropertyDeclarationAst, number>>;
+    private readonly mSymbols: Set<string>;
+
+    /**
+     * Used symbols.
+     */
+    public get symbols(): ReadonlySet<string> {
+        return this.mSymbols;
+    }
 
     /**
      * Creates a new transpilation meta instance.
@@ -15,6 +23,7 @@ export class TranspilationMeta {
         this.mStructLocations = new Map<StructDeclarationAst, Map<StructPropertyDeclarationAst, number>>();
         this.mBindings = new Map<VariableDeclarationAst, TranspilationMetaBinding>();
         this.mBindingNameResolutions = new Map<string, TranspilationMetaBindingNameResolutions>();
+        this.mSymbols = new Set<string>();
     }
 
     /**
@@ -118,6 +127,16 @@ export class TranspilationMeta {
             bindGroupIndex: lBindGroupIndex,
             bindingIndex: lBindGroupLocations.get(pBindingName)!,
         };
+    }
+
+    /**
+     * Register a used symbol.
+     * Should exclude all custom names.
+     * 
+     * @param pSymbol - Symbol as string.
+     */
+    public useSymbol(pSymbol: string): void {
+        this.mSymbols.add(pSymbol);
     }
 }
 

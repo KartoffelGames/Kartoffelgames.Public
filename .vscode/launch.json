@@ -11,10 +11,11 @@
             "runtimeArgs": [
                 "test",
                 "-A",
-                "--inspect-wait=0.0.0.0:9229",
+                "--inspect-brk=0.0.0.0:9229",
                 "${file}"
             ],
-            "attachSimplePort": 9229
+            "attachSimplePort": 9229,
+            "autoAttachChildProcesses": false
         },
         {
             "request": "launch",

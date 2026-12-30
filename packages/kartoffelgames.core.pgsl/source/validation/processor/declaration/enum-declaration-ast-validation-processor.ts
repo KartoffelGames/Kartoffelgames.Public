@@ -43,7 +43,7 @@ export class EnumDeclarationAstValidationProcessor extends PgslValidatorProcesso
             }
 
             // All values need to be string or integer.
-            if (lEnumValueValue.data.resolveType.conversionRankTo(lUnsignedInteger) !== Number.POSITIVE_INFINITY && !lEnumValueValue.data.resolveType.isKind(BasePgslTypeKind.String)) {
+            if (!(lEnumValueValue.data.resolveType.conversionRankTo(lUnsignedInteger) !== Number.POSITIVE_INFINITY || lEnumValueValue.data.resolveType.isKind(BasePgslTypeKind.String))) {
                 this.pushIncident(`Enum "${pData.name}" can only hold unsigned integer values.`, lEnumValueValue);
             }
 

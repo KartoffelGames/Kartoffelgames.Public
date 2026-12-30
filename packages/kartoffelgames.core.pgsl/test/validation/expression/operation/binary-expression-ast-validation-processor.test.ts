@@ -64,9 +64,9 @@ Deno.test('BinaryExpressionAst - Validation', async (pContext) => {
             // Evaluation. Should have errors.
             expect(lValidationResult.incidents.length).toBeGreaterThan(0);
 
-            // Evaluation. Error should mention both operand types.
+            // Evaluation. Error should mention the integer types.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === `Bit operation not supported for ${PgslNumericType.typeName.float32} and ${PgslNumericType.typeName.signedInteger}.`
+                pIncident.message === 'Bit operations can only be applied to integer types.'
             )).toBe(true);
         });
 
@@ -144,7 +144,7 @@ Deno.test('BinaryExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the unsigned shift amount.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Right expression of a shift operation must be an unsigned integer type.'
+                pIncident.message === `Right expression of a shift operation must be of type ${PgslNumericType.typeName.unsignedInteger}.`
             )).toBe(true);
         });
 
@@ -182,9 +182,9 @@ Deno.test('BinaryExpressionAst - Validation', async (pContext) => {
             // Evaluation. Should have errors.
             expect(lValidationResult.incidents.length).toBeGreaterThan(0);
 
-            // Evaluation. Error should mention the vector size.
+            // Evaluation. Error should mention the vector type of the shift amount.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Left and right side of bit expression must be of the same vector size.'
+                pIncident.message === `Right expression of a shift operation must be of type ${PgslVectorType.typeName.vector2}[${PgslNumericType.typeName.unsignedInteger}].`
             )).toBe(true);
         });
 
@@ -224,7 +224,7 @@ Deno.test('BinaryExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the negative shift amount.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Shift amount must not be negative.'
+                pIncident.message === 'Right expression of a shift operation must not be negative.'
             )).toBe(true);
         });
 
@@ -263,7 +263,7 @@ Deno.test('BinaryExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the shift amount limit.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Shift amount must be less than 32.'
+                pIncident.message === 'Right expression of a shift operation must be less than 32.'
             )).toBe(true);
         });
 
@@ -299,9 +299,9 @@ Deno.test('BinaryExpressionAst - Validation', async (pContext) => {
             // Evaluation. Should have errors.
             expect(lValidationResult.incidents.length).toBeGreaterThan(0);
 
-            // Evaluation. Error should mention the overflowing shift.
+            // Evaluation. Error should mention the result that does not fit.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Left shift of a constant value overflows.'
+                pIncident.message === `Value 2147483648 does not fit into '${PgslNumericType.typeName.signedInteger}'.`
             )).toBe(true);
         });
 

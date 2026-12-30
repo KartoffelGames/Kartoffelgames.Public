@@ -112,9 +112,9 @@ Deno.test('FunctionCallExpressionAst - Validation', async (pContext) => {
             // Evaluation. Should have errors.
             expect(lValidationResult.incidents.length).toBeGreaterThan(0);
 
-            // Evaluation. Error should mention the generic that must be written.
+            // Evaluation. Error should mention the function without a matching overload.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === `Generic 'TResult' of function 'bitcast' must be written explicitly.`
+                pIncident.message === `No matching function overload found for function 'bitcast' with parameter types (${PgslNumericType.typeName.unsignedInteger}).`
             )).toBe(true);
         });
 
@@ -195,7 +195,7 @@ Deno.test('FunctionCallExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the value that does not fit into the parameter type.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === `Value 5000000000 does not fit into '${PgslNumericType.typeName.signedInteger}'.`
+                pIncident.message === `Value 5000000000 of parameter 'e' does not fit into '${PgslNumericType.typeName.signedInteger}'.`
             )).toBe(true);
         });
 

@@ -28,7 +28,7 @@ Deno.test('AddressOfExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the stored value requirement.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Target of address needs to a stored value'
+                pIncident.message === 'Target of address needs to be a stored value.'
             )).toBe(true);
         });
 
@@ -67,7 +67,7 @@ Deno.test('AddressOfExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the storable requirement.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Target of address needs to storable'
+                pIncident.message === 'Target of address needs to be storable.'
             )).toBe(true);
         });
 
@@ -108,7 +108,7 @@ Deno.test('AddressOfExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the texture or sampler restriction.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Target of address can not be a texture or sampler value'
+                pIncident.message === 'Target of address can not be a texture or sampler value.'
             )).toBe(true);
         });
 

@@ -4377,7 +4377,7 @@ Deno.test('PgslNumericFunctionFeatureSetProcessor - Validation', async (pContext
 
             // Evaluation. Error should mention the runtime-sized Array.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'References array must be runtime-sized.'
+                pIncident.message === 'Referenced array must be runtime-sized.'
             )).toBe(true);
         });
 

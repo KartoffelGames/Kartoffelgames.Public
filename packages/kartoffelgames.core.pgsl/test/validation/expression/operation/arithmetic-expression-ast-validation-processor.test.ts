@@ -25,9 +25,9 @@ Deno.test('ArithmeticExpressionAst - Validation', async (pContext) => {
             // Evaluation. Should have errors.
             expect(lValidationResult.incidents.length).toBeGreaterThan(0);
 
-            // Evaluation. Error should mention both operand types.
+            // Evaluation. Error should mention the numeric types.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === `Arithmetic operation not supported for ${PgslBooleanType.typeName.boolean} and ${PgslNumericType.typeName.signedInteger}.`
+                pIncident.message === 'Arithmetic operations can only be applied to numeric types.'
             )).toBe(true);
         });
 
@@ -105,7 +105,7 @@ Deno.test('ArithmeticExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the division by zero.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Integer division by zero.'
+                pIncident.message === 'Division by zero.'
             )).toBe(true);
         });
 
@@ -143,7 +143,7 @@ Deno.test('ArithmeticExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the overflowing division.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === `Division of the lowest ${PgslNumericType.typeName.signedInteger} value by -1 overflows.`
+                pIncident.message === `Value -2147483648 can not be divided by -1, as the result does not fit into '${PgslNumericType.typeName.signedInteger}'.`
             )).toBe(true);
         });
 
@@ -178,9 +178,9 @@ Deno.test('ArithmeticExpressionAst - Validation', async (pContext) => {
             // Evaluation. Should have errors.
             expect(lValidationResult.incidents.length).toBeGreaterThan(0);
 
-            // Evaluation. Error should mention the integer overflow.
+            // Evaluation. Error should mention the result that does not fit.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Constant integer operation overflows.'
+                pIncident.message === `Value 9223372036854776000 does not fit into '${PgslNumericType.typeName.abstractInteger}'.`
             )).toBe(true);
         });
 
@@ -215,9 +215,9 @@ Deno.test('ArithmeticExpressionAst - Validation', async (pContext) => {
             // Evaluation. Should have errors.
             expect(lValidationResult.incidents.length).toBeGreaterThan(0);
 
-            // Evaluation. Error should mention the infinite result.
+            // Evaluation. Error should mention the result that does not fit.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Constant float operation does not result in a finite value.'
+                pIncident.message === `Value 3e+39 does not fit into '${PgslNumericType.typeName.float32}'.`
             )).toBe(true);
         });
 

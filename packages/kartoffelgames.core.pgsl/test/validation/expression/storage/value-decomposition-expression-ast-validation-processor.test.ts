@@ -27,7 +27,7 @@ Deno.test('ValueDecompositionExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the invalid swizzle name.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === `Swizzle name "${lSwizzleName}" can't be used to access vector.`
+                pIncident.message === `Swizzle name "${lSwizzleName}" can't be used to access a vector.`
             )).toBe(true);
         });
 
@@ -149,7 +149,7 @@ Deno.test('ValueDecompositionExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the undefined property.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === `Struct has no defined property "${lPropertyName}"`
+                pIncident.message === `Struct has no defined property "${lPropertyName}".`
             )).toBe(true);
         });
 
@@ -237,9 +237,9 @@ Deno.test('ValueDecompositionExpressionAst - Validation', async (pContext) => {
             // Evaluation. Should have errors.
             expect(lValidationResult.incidents.length).toBeGreaterThan(0);
 
-            // Evaluation. Error should mention the compositeable requirement.
+            // Evaluation. Error should mention the composite requirement.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Value of a decomposition must be a compositeable type.'
+                pIncident.message === 'Value of a decomposition must be a composite type.'
             )).toBe(true);
         });
 

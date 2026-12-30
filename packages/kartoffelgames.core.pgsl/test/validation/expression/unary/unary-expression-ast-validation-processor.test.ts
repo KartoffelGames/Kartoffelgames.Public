@@ -25,7 +25,7 @@ Deno.test('UnaryExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the integer requirement.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Binary negation only valid for integer type.'
+                pIncident.message === 'Binary negation is only valid for integer types.'
             )).toBe(true);
         });
 
@@ -63,7 +63,7 @@ Deno.test('UnaryExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the signed requirement.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Negation only valid for signed numeric or vector type.'
+                pIncident.message === 'Negation is only valid for signed numeric or vector types.'
             )).toBe(true);
         });
 
@@ -101,7 +101,7 @@ Deno.test('UnaryExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the boolean requirement.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Boolean negation only valid for boolean type.'
+                pIncident.message === 'Boolean negation is only valid for boolean types.'
             )).toBe(true);
         });
 

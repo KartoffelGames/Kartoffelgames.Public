@@ -25,7 +25,7 @@ Deno.test('VariableNameExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the undefined variable.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === `Variable "${lVariableName}" not defined.`
+                pIncident.message === `Variable "${lVariableName}" is not defined.`
             )).toBe(true);
         });
 
@@ -68,7 +68,7 @@ Deno.test('VariableNameExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the enum that is used as a value.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === `Enum "${lEnumName}" can only be used as value.`
+                pIncident.message === `Enum "${lEnumName}" can only be used as a value.`
             )).toBe(true);
         });
 

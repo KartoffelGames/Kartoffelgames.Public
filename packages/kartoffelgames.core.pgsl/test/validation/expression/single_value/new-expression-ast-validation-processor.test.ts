@@ -222,7 +222,7 @@ Deno.test('NewExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the constructible requirement.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === `New expression type must be constructible.`
+                pIncident.message === `Parameter of type '${PgslSamplerType.typeName.sampler}' must be constructible.`
             )).toBe(true);
         });
 
@@ -262,7 +262,7 @@ Deno.test('NewExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the fixed length requirement.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === `New expression type must be length fixed.`
+                pIncident.message === `Parameter of type '${PgslArrayType.typeName.array}[${PgslNumericType.typeName.float32},*,*]' must have a fixed length.`
             )).toBe(true);
         });
 

@@ -392,7 +392,7 @@ Deno.test('FunctionOverloadDeclarationAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the single entry point attribute.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Only one of the Vertex, Fragment and Compute attributes can be set.'
+                pIncident.message === 'Only one endpoint attribute can be set. Either Vertex, Fragment or Compute.'
             )).toBe(true);
         });
 
@@ -1179,7 +1179,7 @@ Deno.test('FunctionOverloadDeclarationAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the parameter restriction.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Compute entry points must not have parameters.'
+                pIncident.message === 'The compute entry point parameter must be a struct type defining the compute input structure.'
             )).toBe(true);
         });
 

@@ -145,7 +145,7 @@ Deno.test('ComparisonExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the allowed boolean operators.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Boolean can only be compares with "NotEqual" or "Equal"'
+                pIncident.message === 'Boolean can only be compared with "NotEqual" or "Equal".'
             )).toBe(true);
         });
 

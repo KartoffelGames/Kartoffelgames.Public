@@ -26,7 +26,7 @@ Deno.test('IndexedValueExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the indexable requirement.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Value of index expression needs to be a indexable composite value.'
+                pIncident.message === 'Value of index expression needs to be an indexable composite value.'
             )).toBe(true);
         });
 
@@ -65,7 +65,7 @@ Deno.test('IndexedValueExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the integer index requirement.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Index needs to be a integer value.'
+                pIncident.message === 'Index needs to be an integer value.'
             )).toBe(true);
         });
 
@@ -104,7 +104,7 @@ Deno.test('IndexedValueExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the negative index.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Index needs to be a non negative integer value.'
+                pIncident.message === 'Index needs to be a non-negative integer value.'
             )).toBe(true);
         });
 

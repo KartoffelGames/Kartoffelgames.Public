@@ -63,7 +63,7 @@ Deno.test('LogicalExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the boolean left side.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Left side of logical expression needs to be a boolean'
+                pIncident.message === 'Left side of logical expression needs to be a boolean.'
             )).toBe(true);
         });
 
@@ -100,7 +100,7 @@ Deno.test('LogicalExpressionAst - Validation', async (pContext) => {
 
             // Evaluation. Error should mention the boolean right side.
             expect(lValidationResult.incidents.some(pIncident =>
-                pIncident.message === 'Right side of logical expression needs to be a boolean'
+                pIncident.message === 'Right side of logical expression needs to be a boolean.'
             )).toBe(true);
         });
 

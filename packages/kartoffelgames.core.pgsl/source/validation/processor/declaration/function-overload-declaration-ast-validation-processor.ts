@@ -198,11 +198,6 @@ export class FunctionOverloadDeclarationAstValidationProcessor extends PgslValid
             // Mapping for used Built-ins.
             const lUsedBuildIns: Set<PgslBuildInTypeName> = new Set<PgslBuildInTypeName>();
 
-            // Validate that the output struct of a Vertex entry point has a Position property.
-            if (lEndpointStage === 'vertex' && lDirection === 'output' && !lUsedBuildIns.has(PgslBuildInType.typeName.position)) {
-                this.pushIncident(`The vertex entry point output struct needs a Position property.`);
-            }
-
             // Check each property.
             for (const lProperty of lStruct.declaration.data.properties) {
                 const lBuildIn: PgslBuildInTypeName | undefined = lProperty.data.typeDeclaration.data.buildIn;
@@ -256,6 +251,11 @@ export class FunctionOverloadDeclarationAstValidationProcessor extends PgslValid
                         this.pushIncident(`BlendSource properties can only be used in the output struct of a fragment entry point.`, lProperty);
                     }
                 }
+            }
+
+            // Validate that the output struct of a Vertex entry point has a Position property.
+            if (lEndpointStage === 'vertex' && lDirection === 'output' && !lUsedBuildIns.has(PgslBuildInType.typeName.position)) {
+                this.pushIncident(`The vertex entry point output struct needs a Position property.`);
             }
         }
     }

@@ -65,7 +65,7 @@ Deno.test('IndexedValueExpressionAst - Transpilation', async (pContext) => {
 
     await pContext.step('Matrix Indexing', async () => {
         // Setup.
-        const lMatrixItemIndex: number = 2;
+        const lMatrixItemIndex: number = 1;
         const lVariableName: string = 'numericMatrix';
         const lCodeText: string = `
             function testFunction(): void {

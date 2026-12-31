@@ -188,7 +188,7 @@ Deno.test('ArithmeticExpressionAst - Validation', async (pContext) => {
             // Setup.
             const lCodeText: string = `
                 function testFunction(): void {
-                    let testVariable: ${PgslNumericType.typeName.float32} = 4611686018427387904 * 1;
+                    let testVariable: ${PgslNumericType.typeName.float32} = 4294967295;
                 }
             `;
 

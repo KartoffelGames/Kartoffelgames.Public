@@ -47,7 +47,7 @@ Deno.test('IndexedValueExpressionAst - Parsing', async (pContext) => {
         // Evaluation. Correct types.
         const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
         expect(lResultType).toBeInstanceOf(PgslNumericType);
-        expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.float32);
+        expect(lResultType.typeName).toBe(PgslNumericType.typeName.float32);
 
         // Evaluation. Correct structure.
         expect(lIndexExpression).toBeInstanceOf(LiteralValueExpressionAst);
@@ -85,7 +85,7 @@ Deno.test('IndexedValueExpressionAst - Parsing', async (pContext) => {
         // Evaluation. Correct types.
         const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
         expect(lResultType).toBeInstanceOf(PgslNumericType);
-        expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.float32);
+        expect(lResultType.typeName).toBe(PgslNumericType.typeName.float32);
 
         // Evaluation. Correct structure.
         expect(lIndexExpression).toBeInstanceOf(LiteralValueExpressionAst);

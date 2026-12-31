@@ -61,8 +61,6 @@ export class DocumentAstTranspilerProcessor extends TranspilerProcessor<Document
      * @returns A string containing the WGSL extension enable statements.
      */
     private registerUsedExtensions(): string {
-        
-
         const lUsedExtensions: Array<string> = new Array<string>();
 
         // F16 extension.

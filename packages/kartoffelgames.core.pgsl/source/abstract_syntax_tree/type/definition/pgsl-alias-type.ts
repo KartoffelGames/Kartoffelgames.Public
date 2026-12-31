@@ -1,5 +1,4 @@
 import { AliasDeclarationAst } from "../../declaration/alias-declaration-ast.ts";
-import type { IExpressionAst } from '../../expression/i-expression-ast.interface.ts';
 import { BasePgslType } from './base-pgsl-type.ts';
 
 /**

@@ -99,7 +99,7 @@ export class PgslParserResultVertexEntryPoint extends PgslParserResultEntryPoint
                 case pType instanceof PgslNumericType: {
                     // Build numeric type based on the specific numeric type.
                     const lNumericType: PgslParserResultNumericType = new PgslParserResultNumericType();
-                    switch (pType.numericTypeName) {
+                    switch (pType.typeName) {
                         case PgslNumericType.typeName.float32:
                             lNumericType.numberType = 'float';
                             break;

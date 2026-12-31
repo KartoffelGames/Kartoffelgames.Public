@@ -43,7 +43,7 @@ Deno.test('BinaryExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractInteger);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractInteger);
 
             // Evaluation. Correct left and right expressions.
             const lLeftExpression: LiteralValueExpressionAst = lExpressionNode.data.leftExpression as LiteralValueExpressionAst;
@@ -80,7 +80,7 @@ Deno.test('BinaryExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractInteger);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractInteger);
         });
 
         await pContext.step('Binary XOR', () => {
@@ -109,7 +109,7 @@ Deno.test('BinaryExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractInteger);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractInteger);
         });
 
         await pContext.step('Chained binary AND', () => {
@@ -155,7 +155,7 @@ Deno.test('BinaryExpressionAst - Parsing', async (pContext) => {
             const lExpressionNode: BinaryExpressionAst = lVariableDeclarationNode.data.expression as BinaryExpressionAst;
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.unsignedInteger);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.unsignedInteger);
         });
     });
 

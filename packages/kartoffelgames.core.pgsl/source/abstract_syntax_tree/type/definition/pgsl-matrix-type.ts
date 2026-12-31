@@ -116,6 +116,15 @@ export class PgslMatrixType extends BasePgslType {
     }
 
     /**
+     * Gets the matrix type name.
+     * 
+     * @returns The corresponding matrix type name.
+     */
+    public get typename(): PgslMatrixTypeName {
+        return PgslMatrixType.typenameFromDimensions(this.mColumnCount, this.mRowCount);
+    }
+
+    /**
      * Gets the underlying vector type used for matrix columns.
      * 
      * @returns The vector type representing matrix columns.

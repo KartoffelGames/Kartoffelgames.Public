@@ -168,7 +168,7 @@ export class PgslParserResultBinding extends PgslParserResultObject {
                 case pType instanceof PgslNumericType: {
                     const lNumericType: PgslParserResultNumericType = new PgslParserResultNumericType();
 
-                    switch (pType.numericTypeName) {
+                    switch (pType.typeName) {
                         case PgslNumericType.typeName.float32:
                             lNumericType.numberType = 'float';
                             break;

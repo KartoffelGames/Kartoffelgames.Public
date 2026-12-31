@@ -7,6 +7,7 @@ import { PgslNumericType } from '../../../source/abstract_syntax_tree/type/defin
 import { PgslStructType } from '../../../source/abstract_syntax_tree/type/definition/pgsl-struct-type.ts';
 import { PgslVectorType } from '../../../source/abstract_syntax_tree/type/definition/pgsl-vector-type.ts';
 import { PgslParser } from '../../../source/parser/pgsl-parser.ts';
+import { PgslAliasType } from "../../../source/abstract_syntax_tree/type/definition/pgsl-alias-type.ts";
 
 // Create parser instance.
 const gPgslParser: PgslParser = new PgslParser();
@@ -143,7 +144,7 @@ Deno.test('AliasDeclarationAst - Parsing', async (pContext) => {
             expect(lFirstDeclarationNode.data.name).toBe(lFirstAliasName);
             expect(lFirstDeclarationNode.data.typeDeclaration.data.type).toBeInstanceOf(PgslNumericType);
             expect(lSecondDeclarationNode.data.name).toBe(lSecondAliasName);
-            expect(lSecondDeclarationNode.data.typeDeclaration.data.type).toBeInstanceOf(PgslNumericType);
+            expect(lSecondDeclarationNode.data.typeDeclaration.data.type).toBeInstanceOf(PgslAliasType);
         });
     });
 });

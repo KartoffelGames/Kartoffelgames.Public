@@ -51,7 +51,7 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      */
     private transpileArrayType(pType: PgslArrayType): string {
         // Register used symbol.
-        this.meta.useSymbol('array');
+        this.meta.useSymbol(PgslArrayType.typeName.array);
 
         // None concrete component types are expressed as an unknown array.
         if (!pType.componentType.isKind(BasePgslTypeKind.Concrete)) {
@@ -78,7 +78,7 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      */
     private transpileMatrixType(pType: PgslMatrixType): string {
         // Register used symbol.
-        this.meta.useSymbol('mat');
+        this.meta.useSymbol(pType.typename);
 
         const lMatrixTypename: string = `mat${pType.columnCount}x${pType.rowCount}`;
 
@@ -101,23 +101,19 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      * @throws {Exception} Abstract numeric types should not appear in WGSL output.
      */
     private transpileNumericType(pType: PgslNumericType): string {
-        const lNumericTypeName: string = (() => {
-            switch (pType.numericTypeName) {
-                case PgslNumericType.typeName.signedInteger: return 'i32';
-                case PgslNumericType.typeName.unsignedInteger: return 'u32';
-                case PgslNumericType.typeName.float16: return 'f16';
-                case PgslNumericType.typeName.float32: return 'f32';
-
-                // Invalid types.
-                default:
-                    throw new Exception(`Numeric type ${pType.numericTypeName} should not appear in WGSL output`, this);
-            }
-        })();
-
         // Register used symbol.
-        this.meta.useSymbol(lNumericTypeName);
+        this.meta.useSymbol(pType.typeName);
 
-        return lNumericTypeName;
+        switch (pType.typeName) {
+            case PgslNumericType.typeName.signedInteger: return 'i32';
+            case PgslNumericType.typeName.unsignedInteger: return 'u32';
+            case PgslNumericType.typeName.float16: return 'f16';
+            case PgslNumericType.typeName.float32: return 'f32';
+
+            // Invalid types.
+            default:
+                throw new Exception(`Numeric type ${pType.typeName} should not appear in WGSL output`, this);
+        }
     }
 
     /**
@@ -128,6 +124,10 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      * @returns The WGSL pointer type string.
      */
     private transpilePointerType(pType: PgslPointerType): string {
+        // Register used symbol.
+        this.meta.useSymbol(pType.assignedAddressSpace);
+        this.meta.useSymbol(PgslPointerType.typeName.pointer);
+
         // Convert address space.
         const lAddressSpace: string = (() => {
             switch (pType.assignedAddressSpace) {
@@ -144,10 +144,6 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
         // Transpile the referenced type.
         const lReferencedTypeWgsl: string = this.transpileType(pType.referencedType);
 
-        // Register used symbol.
-        this.meta.useSymbol(lAddressSpace);
-        this.meta.useSymbol('ptr');
-
         return `ptr<${lAddressSpace},${lReferencedTypeWgsl}>`;
     }
 
@@ -159,18 +155,17 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      * @returns The WGSL sampler type string ("sampler" or "sampler_comparison").
      */
     private transpileSamplerType(pType: PgslSamplerType): string {
-        const lSampleType = (() => {
-            if (pType.comparison) {
-                return 'sampler_comparison';
-            }
+        if (pType.comparison) {
+            // Register used symbol.
+            this.meta.useSymbol(PgslSamplerType.typeName.samplerComparison);
 
-            return 'sampler';
-        })();
+            return 'sampler_comparison';
+        }
 
         // Register used symbol.
-        this.meta.useSymbol(lSampleType);
+        this.meta.useSymbol(PgslSamplerType.typeName.sampler);
 
-        return lSampleType;
+        return 'sampler';
     }
 
     /**
@@ -183,6 +178,9 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      * @throws {Exception} If texture type is not supported for WGSL transpilation.
      */
     private transpileTextureType(pType: PgslTextureType): string {
+        // Register used symbol.
+        this.meta.useSymbol(pType.textureType);
+
         // Texture mode where depth also counts as a external texture.
         type TextureMode = 'depth' | 'storage' | 'regular';
 
@@ -218,9 +216,6 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
         }
 
         const [lWgslTextureName, lWgslTextureMode] = lWgslTexture;
-
-        // Register used symbol.
-        this.meta.useSymbol(lWgslTextureName);
 
         // For regular textures, include the sampled type
         if (lWgslTextureMode === 'regular') {
@@ -345,7 +340,7 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
      */
     private transpileVectorType(pType: PgslVectorType): string {
         // Register used symbol.
-        this.meta.useSymbol('vec');
+        this.meta.useSymbol(pType.typeName);
 
         const lVectorTypename: string = `vec${pType.dimension}`;
 

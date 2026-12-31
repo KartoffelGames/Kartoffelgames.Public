@@ -1,3 +1,4 @@
+import { Exception } from "@kartoffelgames/core";
 import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 /**
@@ -35,12 +36,13 @@ export class PgslVectorType extends BasePgslType {
      * 
      * @returns Type name for the given vector dimension. 
      */
-    public static typeNameFromDimension(pDimension: number): string {
+    public static typeNameFromDimension(pDimension: number): PgslVectorTypeName {
         switch (pDimension) {
             case 2: return PgslVectorType.typeName.vector2;
             case 3: return PgslVectorType.typeName.vector3;
             case 4: return PgslVectorType.typeName.vector4;
-            default: return 'Vector';
+            default:
+                throw new Exception(`Invalid matrix dimensions: ${pDimension}`, PgslVectorType);
         }
     }
 
@@ -62,6 +64,15 @@ export class PgslVectorType extends BasePgslType {
      */
     public get componentType(): BasePgslType {
         return this.meta.generics![0];
+    }
+
+    /**
+     * Gets the vector type name.
+     * 
+     * @returns The corresponding vector type name.
+     */
+    public get typeName(): PgslVectorTypeName {
+        return PgslVectorType.typeNameFromDimension(this.mVectorDimension);
     }
 
     /**
@@ -126,3 +137,8 @@ export class PgslVectorType extends BasePgslType {
         return this.componentType.equals(pTarget.componentType);
     }
 }
+
+/**
+ * Type representing all available vector type names.
+ */
+export type PgslVectorTypeName = (typeof PgslVectorType.typeName)[keyof typeof PgslVectorType.typeName];

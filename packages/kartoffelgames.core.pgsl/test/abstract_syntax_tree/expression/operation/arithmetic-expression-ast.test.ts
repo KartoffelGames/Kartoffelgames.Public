@@ -44,7 +44,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractFloat);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractFloat);
 
             // Evaluation. Correct left and right expressions.
             const lLeftExpression: LiteralValueExpressionAst = lExpressionNode.data.leftExpression as LiteralValueExpressionAst;
@@ -81,7 +81,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractInteger);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractInteger);
         });
 
         await pContext.step('Vector', () => {
@@ -172,7 +172,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractFloat);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractFloat);
         });
 
         await pContext.step('Integer', () => {
@@ -201,7 +201,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractInteger);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractInteger);
         });
 
         await pContext.step('Vector', () => {
@@ -291,7 +291,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractFloat);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractFloat);
         });
 
         await pContext.step('Integer', () => {
@@ -320,7 +320,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractInteger);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractInteger);
         });
 
         await pContext.step('Vector', () => {
@@ -526,7 +526,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractFloat);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractFloat);
         });
 
         await pContext.step('Integer', () => {
@@ -555,7 +555,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractInteger);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractInteger);
         });
 
         await pContext.step('Vector', () => {
@@ -645,7 +645,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractFloat);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractFloat);
         });
 
         await pContext.step('Integer', () => {
@@ -674,7 +674,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             // Evaluation. Correct result type.
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractInteger);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractInteger);
         });
 
         await pContext.step('Vector', () => {
@@ -826,7 +826,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             const lExpressionNode: ArithmeticExpressionAst = lVariableDeclarationNode.data.expression as ArithmeticExpressionAst;
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.abstractFloat);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.abstractFloat);
         });
 
         await pContext.step('Abstract integer with concrete integer', () => {
@@ -850,7 +850,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             const lExpressionNode: ArithmeticExpressionAst = lVariableDeclarationNode.data.expression as ArithmeticExpressionAst;
             const lResultType: PgslNumericType = lExpressionNode.data.resolveType as PgslNumericType;
             expect(lResultType).toBeInstanceOf(PgslNumericType);
-            expect(lResultType.numericTypeName).toBe(PgslNumericType.typeName.signedInteger);
+            expect(lResultType.typeName).toBe(PgslNumericType.typeName.signedInteger);
         });
 
         await pContext.step('Integer vector with float', () => {
@@ -874,7 +874,7 @@ Deno.test('ArithmeticExpressionAst - Parsing', async (pContext) => {
             const lResultType: PgslVectorType = lExpressionNode.data.resolveType as PgslVectorType;
             expect(lResultType).toBeInstanceOf(PgslVectorType);
             expect(lResultType.dimension).toBe(3);
-            expect((lResultType.componentType as PgslNumericType).numericTypeName).toBe(PgslNumericType.typeName.abstractFloat);
+            expect((lResultType.componentType as PgslNumericType).typeName).toBe(PgslNumericType.typeName.abstractFloat);
         });
 
         await pContext.step('Matrix with different dimensions', () => {

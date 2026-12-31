@@ -55,7 +55,7 @@ export class PgslNumericType extends BasePgslType {
      * 
      * @returns The numeric type name.
      */
-    public get numericTypeName(): PgslNumericTypeName {
+    public get typeName(): PgslNumericTypeName {
         return this.meta.typeName as PgslNumericTypeName;
     }
 
@@ -109,7 +109,7 @@ export class PgslNumericType extends BasePgslType {
         }
 
         // Must have the same numeric type.
-        return this.numericTypeName === pTarget.numericTypeName;
+        return this.typeName === pTarget.typeName;
     }
 
     /**
@@ -126,12 +126,12 @@ export class PgslNumericType extends BasePgslType {
         }
 
         // Same numeric type needs no conversion.
-        if (this.numericTypeName === pTarget.numericTypeName) {
+        if (this.typeName === pTarget.typeName) {
             return 0;
         }
 
         // Any other numeric types must be a registered automatic conversion.
-        return PgslNumericType.CONVERSION_RANKS.get(this.numericTypeName)?.get(pTarget.numericTypeName) ?? Number.POSITIVE_INFINITY;
+        return PgslNumericType.CONVERSION_RANKS.get(this.typeName)?.get(pTarget.typeName) ?? Number.POSITIVE_INFINITY;
     }
 
     /**
@@ -146,7 +146,7 @@ export class PgslNumericType extends BasePgslType {
      */
     public constantFits(pConstantType: BasePgslType, pConstantValue: number) {
         // Validate that constant int values does not overflow. 
-        if (this.numericTypeName === PgslNumericType.typeName.signedInteger) {
+        if (this.typeName === PgslNumericType.typeName.signedInteger) {
             // Only a int should be validated, a float gets clamped into a valid range.
             if (!pConstantType.isKind(BasePgslTypeKind.Integer)) {
                 return true;
@@ -154,7 +154,7 @@ export class PgslNumericType extends BasePgslType {
 
             return pConstantValue >= -Math.pow(2, 31) && pConstantValue <= Math.pow(2, 31) - 1;
         }
-        if (this.numericTypeName === PgslNumericType.typeName.unsignedInteger) {
+        if (this.typeName === PgslNumericType.typeName.unsignedInteger) {
             // Only a int should be validated, a float gets clamped into a valid range.
             if (!pConstantType.isKind(BasePgslTypeKind.Integer)) {
                 return true;
@@ -164,20 +164,20 @@ export class PgslNumericType extends BasePgslType {
         }
 
         // Validate that constant abstract int values does not overflow.
-        if (this.numericTypeName === PgslNumericType.typeName.abstractInteger) {
+        if (this.typeName === PgslNumericType.typeName.abstractInteger) {
             return pConstantValue >= -Math.pow(2, 31) && pConstantValue <= Math.pow(2, 32) - 1;
         }
 
         // Validate that constant float values does not overflow. 
-        if (this.numericTypeName === PgslNumericType.typeName.float32) {
+        if (this.typeName === PgslNumericType.typeName.float32) {
             return Math.abs(pConstantValue) <= Math.pow(2, 128) - Math.pow(2, 104);
         }
-        if (this.numericTypeName === PgslNumericType.typeName.float16) {
+        if (this.typeName === PgslNumericType.typeName.float16) {
             return Math.abs(pConstantValue) <= Math.pow(2, 16) - Math.pow(2, 5);
         }
 
         // Validate that constant abstract float values are finite.
-        if (this.numericTypeName === PgslNumericType.typeName.abstractFloat) {
+        if (this.typeName === PgslNumericType.typeName.abstractFloat) {
             return Number.isFinite(pConstantValue);
         }
 

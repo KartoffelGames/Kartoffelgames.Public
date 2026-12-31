@@ -1,4 +1,5 @@
 import { StructPropertyDeclarationAst } from '../../../abstract_syntax_tree/declaration/struct-property-declaration-ast.ts';
+import { AttributeListAst } from "../../../abstract_syntax_tree/general/attribute-list-ast.ts";
 import { PgslBuildInType } from '../../../abstract_syntax_tree/type/definition/pgsl-build-in-type.ts';
 import { PgslInterpolateSamplingEnum } from '../../../feature_set/enum/pgsl-interpolate-sampling-enum.ts';
 import { PgslInterpolateTypeEnum } from '../../../feature_set/enum/pgsl-interpolate-type-enum.ts';
@@ -45,26 +46,47 @@ export class StructPropertyDeclarationAstTranspilerProcessor extends TranspilerP
                 case PgslBuildInType.typeName.clipDistances: lAttributeParts.push(['builtin', 'clip_distances']); break;
                 case PgslBuildInType.typeName.primitiveIndex: lAttributeParts.push(['builtin', 'primitive_index']); break;
             }
+
+            // Register name as used symbol.
+            this.meta.useSymbol(pInstance.data.typeDeclaration.data.buildIn);
         }
 
         // Transpile attribute list based on set meta data.
         if (typeof pInstance.data.meta.alignment !== 'undefined') {
+            // Register name as used symbol.
+            this.meta.useSymbol(AttributeListAst.attributeNames.align);
+
             lAttributeParts.push(['align', pInstance.data.meta.alignment.toString()]);
         }
         if (typeof pInstance.data.meta.blendSrc !== 'undefined') {
+            // Register name as used symbol.
+            this.meta.useSymbol(AttributeListAst.attributeNames.blendSource);
+
             lAttributeParts.push(['blend_src', pInstance.data.meta.blendSrc.toString()]);
         }
         if (pInstance.data.meta.locationName) {
+            // Register name as used symbol.
+            this.meta.useSymbol(AttributeListAst.attributeNames.location);
+
             // Create new location index for this property.
             const lLocationIndex: number = this.meta.createLocationFor(pInstance.struct, pInstance);
             lAttributeParts.push(['location', lLocationIndex.toString()]);
         }
         if (typeof pInstance.data.meta.size !== 'undefined') {
+            // Register name as used symbol.
+            this.meta.useSymbol(AttributeListAst.attributeNames.size);
+
             lAttributeParts.push(['size', pInstance.data.meta.size.toString()]);
         }
         if (typeof pInstance.data.meta.interpolation !== 'undefined') {
+            // Register name as used symbol.
+            this.meta.useSymbol(AttributeListAst.attributeNames.interpolate);
+
             // Convert interpolation type to string.
             const lInterpolationTypeString: string = (() => {
+                // Register name as used symbol.
+                this.meta.useSymbol(pInstance.data.meta.interpolation.type);
+
                 switch (pInstance.data.meta.interpolation.type) {
                     case PgslInterpolateTypeEnum.VALUES.Linear: return 'linear';
                     case PgslInterpolateTypeEnum.VALUES.Flat: return 'flat';
@@ -74,6 +96,9 @@ export class StructPropertyDeclarationAstTranspilerProcessor extends TranspilerP
 
             // Convert sampling type to string.
             const lSamplingTypeString: string = (() => {
+                // Register name as used symbol.
+                this.meta.useSymbol(pInstance.data.meta.interpolation.sampling);
+
                 switch (pInstance.data.meta.interpolation.sampling) {
                     case PgslInterpolateSamplingEnum.VALUES.Center: return 'center';
                     case PgslInterpolateSamplingEnum.VALUES.Centroid: return 'centroid';
@@ -88,14 +113,6 @@ export class StructPropertyDeclarationAstTranspilerProcessor extends TranspilerP
 
         let lAttributeResult: string = '';
         for (const [lAttributeName, lAttributeValue] of lAttributeParts) {
-            // Register name as used symbol.
-            this.meta.useSymbol(lAttributeName);
-
-            // Register value as symbol as long as its not a number.
-            if (isNaN(lAttributeValue as any)) {
-                this.meta.useSymbol(lAttributeName);
-            }
-
             // Concat attribute.
             lAttributeResult += `@${lAttributeName}(${lAttributeValue})`;
         }

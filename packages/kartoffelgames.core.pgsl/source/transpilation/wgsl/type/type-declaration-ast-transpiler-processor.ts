@@ -19,6 +19,7 @@ import { PgslTexelFormatEnum } from '../../../feature_set/enum/pgsl-texel-format
 import { PgslValueAddressSpace } from '../../../enum/pgsl-value-address-space.enum.ts';
 import { TranspilerProcessor } from '../../transpiler-processor.ts';
 import { WgslTranspiler } from '../wgsl-transpiler.ts';
+import { PgslAliasType } from "../../../abstract_syntax_tree/type/definition/pgsl-alias-type.ts";
 
 /**
  * Transpiles PGSL type declarations and the types they resolve to into WGSL.
@@ -314,6 +315,9 @@ export class TypeDeclarationAstTranspilerProcessor extends TranspilerProcessor<T
             case pType instanceof PgslStructType: return WgslTranspiler.escapeName(pType.structName);
             case pType instanceof PgslTextureType: return this.transpileTextureType(pType);
             case pType instanceof PgslVectorType: return this.transpileVectorType(pType);
+
+            // Pass through aliased type.
+            case pType instanceof PgslAliasType: return this.transpileType(pType.underlyingType);
 
             // Build in types are resolved to their underlying type by the type declaration.
             case pType instanceof PgslBuildInType: {

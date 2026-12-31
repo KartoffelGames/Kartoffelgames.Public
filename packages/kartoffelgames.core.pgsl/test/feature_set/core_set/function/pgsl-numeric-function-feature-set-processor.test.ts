@@ -3921,9 +3921,11 @@ Deno.test('PgslNumericFunctionFeatureSetProcessor - Transpilation', async (pCont
         await pContext.step('arrayLength(Pointer<Array>)', async () => {
             // Setup.
             const lCodeText: string = `
+                [${AttributeListAst.attributeNames.groupBinding}("test_group", "test_binding")]
+                storage runtimeArray: Array<${PgslNumericType.typeName.float32}>;
+
                 function testFunction(): void {
-                    let arrayValue: Array<${PgslNumericType.typeName.float32}, 2> = new Array(1.0, 2.0);
-                    let arrayLength: ${PgslNumericType.typeName.unsignedInteger} = arrayLength(&arrayValue);
+                    let arrayLength: ${PgslNumericType.typeName.unsignedInteger} = arrayLength(&runtimeArray);
                 }
             `;
 
@@ -3933,9 +3935,11 @@ Deno.test('PgslNumericFunctionFeatureSetProcessor - Transpilation', async (pCont
             // Evaluation.
             expect(lTranspilationResult.incidents).toHaveLength(0);
             expect(lTranspilationResult.source).toBe(
+                `@group(0)@binding(0)`+
+                `var<storage,read> runtimeArray:array<f32>;` +
+                ``+
                 `fn testFunction(){` +
-                `var arrayValue:array<f32,2>=array(1.0,2.0);` +
-                `var arrayLength:u32=arrayLength(&arrayValue);` +
+                `var arrayLength:u32=arrayLength(&runtimeArray);` +
                 `}`
             );
         });

@@ -40,7 +40,7 @@ Deno.test('FunctionCallExpressionAst - Parsing', async (pContext) => {
             expect(lExpressionNode.data.name).toBe(lFunctionName);
 
             // Evaluation. Correct parameter count.
-            expect(lExpressionNode.data.parameters).toHaveLength(0);
+            expect(lExpressionNode.data.parameters.values).toHaveLength(0);
 
             // Evaluation. Correct result type.
             expect(lExpressionNode.data.resolveType).toBeInstanceOf(PgslNumericType);
@@ -70,7 +70,7 @@ Deno.test('FunctionCallExpressionAst - Parsing', async (pContext) => {
             expect(lExpressionNode).toBeInstanceOf(FunctionCallExpressionAst);
 
             // Evaluation. Correct parameter count.
-            expect(lExpressionNode.data.parameters).toHaveLength(1);
+            expect(lExpressionNode.data.parameters.values).toHaveLength(1);
 
             // Evaluation. Correct result type.
             expect(lExpressionNode.data.resolveType).toBeInstanceOf(PgslNumericType);
@@ -100,7 +100,7 @@ Deno.test('FunctionCallExpressionAst - Parsing', async (pContext) => {
             expect(lExpressionNode).toBeInstanceOf(FunctionCallExpressionAst);
 
             // Evaluation. Correct parameter count.
-            expect(lExpressionNode.data.parameters).toHaveLength(2);
+            expect(lExpressionNode.data.parameters.values).toHaveLength(2);
 
             // Evaluation. Correct result type.
             expect(lExpressionNode.data.resolveType).toBeInstanceOf(PgslNumericType);
@@ -132,7 +132,7 @@ Deno.test('FunctionCallExpressionAst - Parsing', async (pContext) => {
 
 
             // Evaluation. Correct parameter count.
-            expect(lExpressionNode.data.parameters).toHaveLength(1);
+            expect(lExpressionNode.data.parameters.values).toHaveLength(1);
         });
     });
 

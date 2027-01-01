@@ -121,7 +121,7 @@ export class PgslBuildInType extends BasePgslType {
      * @returns The underlying PGSL type.
      */
     public get underlyingType(): BasePgslType {
-        return this.mUnderlyingType;
+        return this.mUnderlyingType.underlyingType;
     }
 
     /**
@@ -152,7 +152,7 @@ export class PgslBuildInType extends BasePgslType {
      */
     public conversionRankTo(pTarget: BasePgslType): number {
         // Check if aliased type is implicit castable into target type.
-        return this.underlyingType.conversionRankTo(pTarget);
+        return this.underlyingType.conversionRankTo(pTarget.underlyingType);
     }
 
     /**
@@ -165,15 +165,12 @@ export class PgslBuildInType extends BasePgslType {
      */
     public equals(pTarget: BasePgslType): pTarget is this {
         // Check if target is also a built-in type with the same variant.
-        if (this.typename !== pTarget.meta.typeName) {
+        if (this.typename !== pTarget.underlyingType.meta.typeName) {
             return false;
         }
 
-        // At this point we assume that both share the same class.
-        const lTarget: PgslBuildInType = pTarget as PgslBuildInType;
-
         // Check if the underlying type equals the target type.
-        return this.mUnderlyingType.equals(lTarget.underlyingType);
+        return this.mUnderlyingType.equals(pTarget.underlyingType);
     }
 }
 

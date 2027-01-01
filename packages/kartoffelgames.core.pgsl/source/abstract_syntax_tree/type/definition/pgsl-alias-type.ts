@@ -45,7 +45,7 @@ export class PgslAliasType extends BasePgslType {
      * @returns The underlying PGSL type.
      */
     public get underlyingType(): BasePgslType {
-        return this.mUnderlyingType;
+        return this.mUnderlyingType.underlyingType;
     }
     
     /**
@@ -76,7 +76,7 @@ export class PgslAliasType extends BasePgslType {
      */
     public conversionRankTo(pTarget: BasePgslType): number {
         // Check if aliased type is implicit castable into target type.
-        return this.underlyingType.conversionRankTo(pTarget);
+        return this.underlyingType.conversionRankTo(pTarget.underlyingType);
     }
 
     /**
@@ -88,10 +88,7 @@ export class PgslAliasType extends BasePgslType {
      * @returns True when both types have the same underlying type.
      */
     public equals(pTarget: BasePgslType): pTarget is this {
-        // At this point we assume that both share the same class.
-        const lTarget: PgslAliasType = pTarget as PgslAliasType;
-
         // Check if the underlying type equals the target type.
-        return this.mUnderlyingType.equals(lTarget.underlyingType);
+        return this.mUnderlyingType.equals(pTarget.underlyingType);
     }
 }

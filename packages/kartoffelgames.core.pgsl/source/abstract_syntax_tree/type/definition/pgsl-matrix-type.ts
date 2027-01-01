@@ -125,6 +125,13 @@ export class PgslMatrixType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Gets the underlying vector type used for matrix columns.
      * 
      * @returns The vector type representing matrix columns.
@@ -175,12 +182,12 @@ export class PgslMatrixType extends BasePgslType {
      */
     public override conversionRankTo(pTarget: BasePgslType): number {
         // Must both be a matrix of the same dimensions.
-        if (!this.isSameTypeClass(pTarget) || this.mColumnCount !== pTarget.columnCount || this.mRowCount !== pTarget.rowCount) {
+        if (!this.isSameTypeClass(pTarget.underlyingType) || this.mColumnCount !== pTarget.underlyingType.columnCount || this.mRowCount !== pTarget.underlyingType.rowCount) {
             return Number.POSITIVE_INFINITY;
         }
 
         // The component conversion decides the rank of the whole matrix.
-        return this.componentType.conversionRankTo(pTarget.componentType);
+        return this.componentType.underlyingType.conversionRankTo(pTarget.underlyingType.componentType.underlyingType);
     }
 
     /**
@@ -193,16 +200,16 @@ export class PgslMatrixType extends BasePgslType {
      */
     public override equals(pTarget: BasePgslType): pTarget is this {
         // Must both be a matrix.
-        if (!this.isSameTypeClass(pTarget)) {
+        if (!this.isSameTypeClass(pTarget.underlyingType)) {
             return false;
         }
 
         // And the same dimensions.
-        if (this.mColumnCount !== pTarget.columnCount || this.mRowCount !== pTarget.rowCount) {
+        if (this.mColumnCount !== pTarget.underlyingType.columnCount || this.mRowCount !== pTarget.underlyingType.rowCount) {
             return false;
         }
 
-        return this.componentType.equals(pTarget.componentType);
+        return this.componentType.underlyingType.equals(pTarget.underlyingType.componentType.underlyingType);
     }
 }
 

@@ -67,6 +67,13 @@ export class PgslVectorType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Gets the vector type name.
      * 
      * @returns The corresponding vector type name.
@@ -112,12 +119,12 @@ export class PgslVectorType extends BasePgslType {
      */
     public override conversionRankTo(pTarget: BasePgslType): number {
         // Must both be a vector of the same dimension.
-        if (!this.isSameTypeClass(pTarget) || this.mVectorDimension !== pTarget.dimension) {
+        if (!this.isSameTypeClass(pTarget.underlyingType) || this.mVectorDimension !== pTarget.underlyingType.dimension) {
             return Number.POSITIVE_INFINITY;
         }
 
         // The component types conversion rank is the vector rank.
-        return this.componentType.conversionRankTo(pTarget.componentType);
+        return this.componentType.conversionRankTo(pTarget.underlyingType.componentType);
     }
 
     /**
@@ -130,11 +137,11 @@ export class PgslVectorType extends BasePgslType {
      */
     public override equals(pTarget: BasePgslType): pTarget is this {
         // Must both be a vector of the same dimension.
-        if (!this.isSameTypeClass(pTarget) || this.mVectorDimension !== pTarget.dimension) {
+        if (!this.isSameTypeClass(pTarget.underlyingType) || this.mVectorDimension !== pTarget.underlyingType.dimension) {
             return false;
         }
 
-        return this.componentType.equals(pTarget.componentType);
+        return this.componentType.equals(pTarget.underlyingType.componentType);
     }
 }
 

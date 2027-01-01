@@ -20,6 +20,12 @@ export abstract class BasePgslType {
     }
 
     /**
+     * Underlying type of of this type.
+     * Should be the same instance on native types.
+     */
+    public abstract readonly underlyingType: BasePgslType;
+
+    /**
      * Constructor.
      * Create a new distinct type.
      * 

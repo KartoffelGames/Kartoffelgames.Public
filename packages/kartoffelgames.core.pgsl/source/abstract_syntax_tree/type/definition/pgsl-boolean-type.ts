@@ -24,6 +24,13 @@ export class PgslBooleanType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Constructor for boolean type.
      */
     public constructor() {
@@ -48,7 +55,7 @@ export class PgslBooleanType extends BasePgslType {
      * @returns Zero for another boolean, infinity for anything else.
      */
     public override conversionRankTo(pTarget: BasePgslType): number {
-        if (this.equals(pTarget)) {
+        if (this.equals(pTarget.underlyingType)) {
             return 0;
         }
 
@@ -63,6 +70,6 @@ export class PgslBooleanType extends BasePgslType {
      * @returns True when the target is a boolean type.
      */
     public override equals(pTarget: BasePgslType): pTarget is this {
-        return this.isSameTypeClass(pTarget);
+        return this.isSameTypeClass(pTarget.underlyingType);
     }
 }

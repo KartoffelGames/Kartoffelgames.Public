@@ -48,6 +48,13 @@ export class PgslStructType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Constructor for struct type.
      * 
      * @param pStructDeclaration - Declaration of the struct type.
@@ -92,7 +99,7 @@ export class PgslStructType extends BasePgslType {
      * @returns Zero for the same struct, infinity for anything else.
      */
     public override conversionRankTo(pTarget: BasePgslType): number {
-        if (this.equals(pTarget)) {
+        if (this.equals(pTarget.underlyingType)) {
             return 0;
         }
 
@@ -109,10 +116,10 @@ export class PgslStructType extends BasePgslType {
      */
     public override equals(pTarget: BasePgslType): pTarget is this {
         // Must both be a struct.
-        if (!this.isSameTypeClass(pTarget)) {
+        if (!this.isSameTypeClass(pTarget.underlyingType)) {
             return false;
         }
 
-        return this.structName === pTarget.structName;
+        return this.structName === pTarget.underlyingType.structName;
     }
 }

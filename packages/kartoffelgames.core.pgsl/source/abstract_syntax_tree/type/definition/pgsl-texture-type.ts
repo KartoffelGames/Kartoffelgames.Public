@@ -191,6 +191,13 @@ export class PgslTextureType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Constructor for texture type.
      *
      * @param pTextureType - The specific texture type variant.
@@ -227,7 +234,7 @@ export class PgslTextureType extends BasePgslType {
      * @returns Zero for the same texture, infinity for anything else.
      */
     public override conversionRankTo(pTarget: BasePgslType): number {
-        if (this.equals(pTarget)) {
+        if (this.equals(pTarget.underlyingType)) {
             return 0;
         }
 
@@ -244,12 +251,12 @@ export class PgslTextureType extends BasePgslType {
      */
     public override equals(pTarget: BasePgslType): pTarget is this {
         // Must both be a texture.
-        if (!this.isSameTypeClass(pTarget)) {
+        if (!this.isSameTypeClass(pTarget.underlyingType)) {
             return false;
         }
 
         // The typename contains the texture generic information.
-        return this.meta.typeName === pTarget.meta.typeName;
+        return this.meta.typeName === pTarget.underlyingType.meta.typeName;
     }
 }
 

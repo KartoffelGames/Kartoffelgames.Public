@@ -25,6 +25,13 @@ export class PgslInvalidType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Constructor for invalid type.
      */
     public constructor() {

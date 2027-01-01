@@ -44,6 +44,13 @@ export class PgslGenericType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Construct a generic type.
      *
      * @param pGenericName - Name of the generic.
@@ -80,7 +87,7 @@ export class PgslGenericType extends BasePgslType {
      */
     public override accepts(pType: BasePgslType): boolean {
         // Fast check reference. A type allways accepts itself.
-        if (pType === this) {
+        if (pType.underlyingType === this) {
             return true;
         }
 
@@ -91,7 +98,7 @@ export class PgslGenericType extends BasePgslType {
 
         // Check if any restriction can assign the target type.
         for (const lRestriction of this.restrictions) {
-            if (pType.conversionRankTo(lRestriction) < Number.POSITIVE_INFINITY) {
+            if (pType.underlyingType.conversionRankTo(lRestriction.underlyingType) < Number.POSITIVE_INFINITY) {
                 return true;
             }
         }
@@ -116,7 +123,7 @@ export class PgslGenericType extends BasePgslType {
         let lConversionRank: number = 0;
         for (const lRestriction of this.restrictions) {
             // Get conversion rank between type restriction and use it if its the worst found yet.
-            const lRestrictionsConversionRank: number = lRestriction.conversionRankTo(pTarget);
+            const lRestrictionsConversionRank: number = lRestriction.underlyingType.conversionRankTo(pTarget.underlyingType);
             if (lRestrictionsConversionRank > lConversionRank) {
                 lConversionRank = lRestrictionsConversionRank;
             }
@@ -139,6 +146,6 @@ export class PgslGenericType extends BasePgslType {
      */
     public override equals(pTarget: BasePgslType): pTarget is this {
         // A generic is only fully equal if its the same cached reference. Otherwise its just a passthrough to another (different) generic.
-        return pTarget === this;
+        return pTarget.underlyingType === this.underlyingType;
     }
 }

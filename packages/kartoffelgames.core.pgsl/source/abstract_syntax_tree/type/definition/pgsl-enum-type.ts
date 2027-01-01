@@ -48,6 +48,13 @@ export class PgslEnumType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Constructor for enum type.
      *
      * @param pEnumDeclaration - Declaration of the enum type.
@@ -77,7 +84,7 @@ export class PgslEnumType extends BasePgslType {
      * @returns Zero for the same enum, infinity for anything else.
      */
     public override conversionRankTo(pTarget: BasePgslType): number {
-        if (this.equals(pTarget)) {
+        if (this.equals(pTarget.underlyingType)) {
             return 0;
         }
 
@@ -94,10 +101,10 @@ export class PgslEnumType extends BasePgslType {
      */
     public override equals(pTarget: BasePgslType): pTarget is this {
         // Must both be a enum.
-        if (!this.isSameTypeClass(pTarget)) {
+        if (!this.isSameTypeClass(pTarget.underlyingType)) {
             return false;
         }
 
-        return this.enumName === pTarget.enumName;
+        return this.enumName === pTarget.underlyingType.enumName;
     }
 }

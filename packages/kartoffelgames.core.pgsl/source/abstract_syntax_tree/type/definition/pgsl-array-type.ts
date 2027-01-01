@@ -55,6 +55,13 @@ export class PgslArrayType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Constructor for array type.
      * 
      * @param pType - The inner element type of the array.
@@ -101,17 +108,17 @@ export class PgslArrayType extends BasePgslType {
      */
     public conversionRankTo(pTarget: BasePgslType): number {
         // Must both be the same kind.
-        if (!this.isSameTypeClass(pTarget)) {
+        if (!this.isSameTypeClass(pTarget.underlyingType)) {
             return Number.POSITIVE_INFINITY;
         }
 
         // Must both be the same length or both be null.
-        if (this.length !== pTarget.length) {
+        if (this.length !== pTarget.underlyingType.length) {
             return Number.POSITIVE_INFINITY;
         }
 
         // When the type and length match, the conversion rank matches the inner type.      
-        return this.componentType.conversionRankTo(pTarget.componentType);
+        return this.componentType.conversionRankTo(pTarget.underlyingType.componentType);
     }
 
     /**
@@ -125,16 +132,16 @@ export class PgslArrayType extends BasePgslType {
      */
     public equals(pTarget: BasePgslType): pTarget is this {
         // Must both be the same kind.
-        if (!this.isSameTypeClass(pTarget)) {
+        if (!this.isSameTypeClass(pTarget.underlyingType)) {
             return false;
         }
 
         // Must have the same inner type.
-        if (!this.componentType.equals(pTarget.componentType)) {
+        if (!this.componentType.equals(pTarget.underlyingType.componentType)) {
             return false;
         }
 
         // Must both be the same length or both be null.
-        return this.length === pTarget.length;
+        return this.length === pTarget.underlyingType.length;
     }
 }

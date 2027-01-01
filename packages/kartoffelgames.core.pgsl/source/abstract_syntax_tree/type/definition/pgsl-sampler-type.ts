@@ -39,6 +39,13 @@ export class PgslSamplerType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Constructor for sampler type.
      * 
      * @param pComparison - Whether this is a comparison sampler.
@@ -64,7 +71,7 @@ export class PgslSamplerType extends BasePgslType {
      * @returns Zero for the same sampler variant, infinity for anything else.
      */
     public override conversionRankTo(pTarget: BasePgslType): number {
-        if (this.equals(pTarget)) {
+        if (this.equals(pTarget.underlyingType)) {
             return 0;
         }
 
@@ -81,11 +88,11 @@ export class PgslSamplerType extends BasePgslType {
      */
     public override equals(pTarget: BasePgslType): pTarget is this {
         // Must both be a sampler.
-        if (!this.isSameTypeClass(pTarget)) {
+        if (!this.isSameTypeClass(pTarget.underlyingType)) {
             return false;
         }
 
-        return this.mComparison === pTarget.comparison;
+        return this.mComparison === pTarget.underlyingType.comparison;
     }
 }
 

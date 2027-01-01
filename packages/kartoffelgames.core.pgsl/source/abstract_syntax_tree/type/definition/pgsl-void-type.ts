@@ -24,6 +24,13 @@ export class PgslVoidType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Constructor for void type.
      */
     public constructor() {
@@ -42,7 +49,7 @@ export class PgslVoidType extends BasePgslType {
      * @returns Zero for another void, infinity for anything else.
      */
     public override conversionRankTo(pTarget: BasePgslType): number {
-        if (this.equals(pTarget)) {
+        if (this.equals(pTarget.underlyingType)) {
             return 0;
         }
 
@@ -57,6 +64,6 @@ export class PgslVoidType extends BasePgslType {
      * @returns True when the target is a void type.
      */
     public override equals(pTarget: BasePgslType): pTarget is this {
-        return this.isSameTypeClass(pTarget);
+        return this.isSameTypeClass(pTarget.underlyingType);
     }
 }

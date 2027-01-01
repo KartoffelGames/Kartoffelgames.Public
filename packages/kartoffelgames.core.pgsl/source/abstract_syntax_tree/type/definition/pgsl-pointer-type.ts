@@ -1,5 +1,4 @@
 import { PgslValueAddressSpace } from '../../../enum/pgsl-value-address-space.enum.ts';
-import type { AbstractSyntaxTreeContext } from '../../abstract-syntax-tree-context.ts';
 import { BasePgslType, BasePgslTypeKind } from './base-pgsl-type.ts';
 
 // TODO: Treat pointer addressspace as internal generic.
@@ -56,6 +55,13 @@ export class PgslPointerType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Constructor for pointer type.
      *
      * @param pReferencedType - The type that this pointer references.
@@ -98,7 +104,7 @@ export class PgslPointerType extends BasePgslType {
      * @returns Zero for the same pointer, infinity for anything else.
      */
     public override conversionRankTo(pTarget: BasePgslType): number {
-        if (this.equals(pTarget)) {
+        if (this.equals(pTarget.underlyingType)) {
             return 0;
         }
 
@@ -115,10 +121,10 @@ export class PgslPointerType extends BasePgslType {
      */
     public override equals(pTarget: BasePgslType): pTarget is this {
         // Must both be a pointer.
-        if (!this.isSameTypeClass(pTarget)) {
+        if (!this.isSameTypeClass(pTarget.underlyingType)) {
             return false;
         }
 
-        return this.referencedType.equals(pTarget.referencedType);
+        return this.referencedType.equals(pTarget.underlyingType.referencedType);
     }
 }

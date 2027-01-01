@@ -60,6 +60,13 @@ export class PgslNumericType extends BasePgslType {
     }
 
     /**
+     * Underlying type of this type.
+     */
+    public override get underlyingType(): BasePgslType {
+        return this;
+    }
+
+    /**
      * Constructor for numeric type.
      * 
      * @param pNumericType - The specific numeric type variant.
@@ -104,12 +111,12 @@ export class PgslNumericType extends BasePgslType {
      */
     public equals(pTarget: BasePgslType): pTarget is this {
         // Must both be the same numeric type.
-        if (!this.isSameTypeClass(pTarget)) {
+        if (!this.isSameTypeClass(pTarget.underlyingType)) {
             return false;
         }
 
         // Must have the same numeric type.
-        return this.typeName === pTarget.typeName;
+        return this.typeName === pTarget.underlyingType.typeName;
     }
 
     /**
@@ -121,17 +128,17 @@ export class PgslNumericType extends BasePgslType {
      */
     public conversionRankTo(pTarget: BasePgslType): number {
         // Target type must be a numeric type.
-        if (!this.isSameTypeClass(pTarget)) {
+        if (!this.isSameTypeClass(pTarget.underlyingType)) {
             return Number.POSITIVE_INFINITY;
         }
 
         // Same numeric type needs no conversion.
-        if (this.typeName === pTarget.typeName) {
+        if (this.typeName === pTarget.underlyingType.typeName) {
             return 0;
         }
 
         // Any other numeric types must be a registered automatic conversion.
-        return PgslNumericType.CONVERSION_RANKS.get(this.typeName)?.get(pTarget.typeName) ?? Number.POSITIVE_INFINITY;
+        return PgslNumericType.CONVERSION_RANKS.get(this.typeName)?.get(pTarget.underlyingType.typeName) ?? Number.POSITIVE_INFINITY;
     }
 
     /**

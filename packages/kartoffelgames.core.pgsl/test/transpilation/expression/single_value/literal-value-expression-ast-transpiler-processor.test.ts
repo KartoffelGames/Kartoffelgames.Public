@@ -316,7 +316,7 @@ Deno.test('LiteralValueExpressionAst - Transpilation', async (pContext) => {
 
         await pContext.step('Scientific notation with h suffix', () => {
             // Setup.
-            const lLiteralValue: string = '1.5e10h';
+            const lLiteralValue: string = '1.5e2h';
             const lCodeText: string = `
                 function testFunction(): void {
                     let testVariable: ${PgslNumericType.typeName.float16} = ${lLiteralValue};

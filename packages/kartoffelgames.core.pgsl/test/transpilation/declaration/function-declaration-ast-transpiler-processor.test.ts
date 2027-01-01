@@ -271,7 +271,7 @@ Deno.test('FunctionDeclarationAst - Transpilation', async (pContext) => {
                     [${AttributeListAst.attributeNames.location}("test_in")] position: ${PgslVectorType.typeName.vector4}<${PgslNumericType.typeName.float32}>
                 }
                 struct VertexOut {
-                    [${AttributeListAst.attributeNames.location}("test_out")] position: ${PgslVectorType.typeName.vector4}<${PgslNumericType.typeName.float32}>
+                    position: ${PgslBuildInType.typeName.position}
                 }
 
                 [${AttributeListAst.attributeNames.vertex}()]
@@ -288,7 +288,7 @@ Deno.test('FunctionDeclarationAst - Transpilation', async (pContext) => {
             expect(lTranspilationResult.incidents).toHaveLength(0);
             expect(lTranspilationResult.source).toBe(
                 `struct VertexIn{@location(0)position:vec4<f32>}` +
-                `struct VertexOut{@location(0)position:vec4<f32>}` +
+                `struct VertexOut{@builtin(position)position:vec4<f32>}` +
                 `@vertex fn ${lFunctionName}(in:VertexIn)->VertexOut{` +
                 `var out:VertexOut;` +
                 `return out;` +
@@ -587,7 +587,7 @@ Deno.test('FunctionDeclarationAst - Parser Result', async (pContext) => {
                     [${AttributeListAst.attributeNames.location}("test_normal")] normal: ${PgslVectorType.typeName.vector3}<${PgslNumericType.typeName.float32}>
                 }
                 struct VertexOut {
-                    [${AttributeListAst.attributeNames.location}("test_output_pos")] outputPos: ${PgslVectorType.typeName.vector4}<${PgslNumericType.typeName.float32}>,
+                    outputPos: ${PgslBuildInType.typeName.position},
                     [${AttributeListAst.attributeNames.location}("test_output_norm")] outputNorm: ${PgslVectorType.typeName.vector3}<${PgslNumericType.typeName.float32}>
                 }
 
@@ -654,7 +654,7 @@ Deno.test('FunctionDeclarationAst - Parser Result', async (pContext) => {
                     vertexIndexValue: ${PgslBuildInType.typeName.vertexIndex}
                 }
                 struct VertexOut {
-                    [${AttributeListAst.attributeNames.location}("test_output_pos")] outputPos: ${PgslVectorType.typeName.vector4}<${PgslNumericType.typeName.float32}>
+                    outputPos: ${PgslBuildInType.typeName.position}
                 }
 
                 [${AttributeListAst.attributeNames.vertex}()]
